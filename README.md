@@ -5,7 +5,7 @@ com tema claro/escuro compartilhado).
 
 ## Acrescentar um controle
 
-Edite `controles.js` e copie um dos blocos `{ ... }`, trocando nome, descrição, endereço, sigla e cor.
+Edite `controles.js` e copie um dos blocos `{ ... }`, trocando nome, descrição, endereço e logo (ou sigla e cor, para um controle ainda sem logo). As logos ficam em `LOGOS`, no mesmo arquivo.
 Depois troque o número de versão (`?v=...`) em `index.html` para o navegador não usar a lista antiga do cache.
 
 ## Publicar (GitHub Pages)

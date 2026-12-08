@@ -6,15 +6,19 @@
 <title>Controles — Consórcio Santa Dulce</title>
 <!-- tema salvo aplicado já no carregamento (mesma chave dos controles de Dragagem e Estacas) -->
 <script>try { const t = localStorage.getItem("dragagem.tema"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
-<link rel="stylesheet" href="app.css?v=2026.12.08a">
-<script src="controles.js?v=2026.12.08a"></script>
+<link rel="stylesheet" href="app.css?v=2026.12.08c">
+<script src="controles.js?v=2026.12.08c"></script>
+<link rel="icon" type="image/svg+xml" href="img/logo.svg">
 </head>
 <!-- Página de entrada com o link de todos os controles. A lista fica em controles.js. -->
 <body>
 <header>
-  <div>
+  <div class="marca">
+    <span id="logo-csd"></span>
+    <div>
     <h1>Controles — Consórcio Santa Dulce</h1>
     <div class="src">Painéis de acompanhamento da obra</div>
+    </div>
   </div>
   <button class="btn" id="btnTema" type="button" title="Alternar tema claro/escuro">Tema</button>
 </header>
@@ -26,9 +30,11 @@
 <script>
   const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
   const L = window.CONTROLES || [];
+  document.getElementById("logo-csd").outerHTML = svgLogo("csd", "logo topo");
   document.getElementById("lista").innerHTML = L.map(c => `
     <a class="ctl" href="${esc(c.url)}">
-      <span class="ico" aria-hidden="true"${c.cor ? ` style="background:${esc(c.cor)}"` : ""}>${esc(c.sigla || c.nome.replace(/^Controle de /i, "").slice(0, 2))}</span>
+      ${c.logo && window.LOGOS?.[c.logo] ? svgLogo(c.logo, "ico logo")
+        : `<span class="ico" aria-hidden="true"${c.cor ? ` style="background:${esc(c.cor)}"` : ""}>${esc(c.sigla || c.nome.replace(/^Controle de /i, "").slice(0, 2))}</span>`}
       <span>
         <h2>${esc(c.nome)}</h2>
         <p>${esc(c.descricao)}</p>

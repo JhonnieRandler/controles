@@ -35,3 +35,11 @@ a.ctl:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 .ctl p{margin:0;color:var(--muted);font-size:13px}
 .ctl .url{display:block;margin-top:8px;font-size:12px;color:var(--brand);word-break:break-all}
 footer{max-width:1100px;margin:0 auto;padding:0 20px 24px;color:var(--muted);font-size:12px}
+/* logos (mesmo selo dos controles; cores do tema) */
+header .marca{display:flex;align-items:center;gap:12px;min-width:0}
+.logo .lf{fill:var(--brand)}
+.logo .li{fill:var(--brand-ink)}
+.logo .ll,.logo .la{stroke:var(--brand-ink)}
+.logo.topo{width:40px;height:40px;flex:none}
+svg.ico{padding:0;background:none}
+@media (max-width:600px){.logo.topo{width:34px;height:34px}}
