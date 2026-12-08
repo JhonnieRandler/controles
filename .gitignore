@@ -1,0 +1,40 @@
+# ------------------------------------------------------------
+# Controles — página de entrada pública (GitHub Pages).
+# Só a página vai para o repositório: index.html, app.css, controles.js,
+# README.md e .nojekyll. Nada de dados da obra aqui.
+# ------------------------------------------------------------
+
+# Documentos e dados da obra que alguém possa largar na pasta
+*.xlsx
+*.xls
+*.xlsm
+*.csv
+*.pdf
+*.dwg
+*.dxf
+*.json
+backup*
+
+# Segredos e configuração local
+.env
+.env.*
+*.pem
+*.key
+service-account*.json
+
+# Ferramentas e editores
+.claude/
+.vscode/
+.idea/
+*.code-workspace
+node_modules/
+__pycache__/
+*.pyc
+
+# Sistema
+.DS_Store
+Thumbs.db
+desktop.ini
+~$*
+*.tmp
+*.log

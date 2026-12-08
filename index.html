@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Controles — Consórcio Santa Dulce</title>
+<!-- tema salvo aplicado já no carregamento (mesma chave dos controles de Dragagem e Estacas) -->
+<script>try { const t = localStorage.getItem("dragagem.tema"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+<link rel="stylesheet" href="app.css?v=2026.12.08a">
+<script src="controles.js?v=2026.12.08a"></script>
+</head>
+<!-- Página de entrada com o link de todos os controles. A lista fica em controles.js. -->
+<body>
+<header>
+  <div>
+    <h1>Controles — Consórcio Santa Dulce</h1>
+    <div class="src">Painéis de acompanhamento da obra</div>
+  </div>
+  <button class="btn" id="btnTema" type="button" title="Alternar tema claro/escuro">Tema</button>
+</header>
+<main>
+  <p class="intro">Escolha o controle que deseja abrir.</p>
+  <nav class="grade" id="lista" aria-label="Controles"></nav>
+</main>
+<footer id="rodape"></footer>
+<script>
+  const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+  const L = window.CONTROLES || [];
+  document.getElementById("lista").innerHTML = L.map(c => `
+    <a class="ctl" href="${esc(c.url)}">
+      <span class="ico" aria-hidden="true"${c.cor ? ` style="background:${esc(c.cor)}"` : ""}>${esc(c.sigla || c.nome.replace(/^Controle de /i, "").slice(0, 2))}</span>
+      <span>
+        <h2>${esc(c.nome)}</h2>
+        <p>${esc(c.descricao)}</p>
+        <span class="url">${esc(c.url.replace(/^https?:\/\//, ""))}</span>
+      </span>
+    </a>`).join("");
+  document.getElementById("rodape").textContent = `${L.length} controle${L.length === 1 ? "" : "s"}`;
+  document.getElementById("btnTema").onclick = () => {
+    const el = document.documentElement;
+    const escuro = el.dataset.theme ? el.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    el.dataset.theme = escuro ? "light" : "dark";
+    try { localStorage.setItem("dragagem.tema", el.dataset.theme); } catch (e) {}
+  };
+</script>
+</body>
+</html>
