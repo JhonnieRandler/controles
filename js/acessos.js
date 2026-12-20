@@ -15,7 +15,10 @@ export async function montar(ses) {
   const elPed = document.getElementById("pedidosTab");
   if (!tab || !f) return;
   const opcoes = (sel, comSem) => (comSem ? `<option value="${SEM}"${!sel ? " selected" : ""}>Só o Painel (sem acesso)</option>` : "")
-    + Object.entries(C.PAPEIS).map(([k, n]) => `<option value="${k}"${k === sel ? " selected" : ""}>${esc(n)}</option>`).join("");
+    + Object.entries(C.PAPEIS).map(([k, n]) => `<option value="${k}" title="${esc(n)}"${k === sel ? " selected" : ""}>${esc(n.split(" (")[0])}</option>`).join("");
+  // legenda dos perfis (uma vez, no topo da lista), no lugar da descrição longa em cada seletor
+  const leg = document.getElementById("perfisLeg");
+  if (leg) leg.innerHTML = Object.entries(C.PAPEIS).map(([k, n]) => { const [nome, resto] = n.split(" ("); return `<div class="perfil p-${k}"><b>${esc(nome)}</b><span>${esc((resto || "").replace(/\)$/, ""))}</span></div>`; }).join("");
   f.elements.papel.innerHTML = opcoes("campo");
   const ok = (h) => (res.innerHTML = `<span class="ok">${h}</span>`), erro = (h) => (res.innerHTML = `<span class="erro">${h}</span>`);
 
@@ -70,20 +73,21 @@ export async function montar(ses) {
     const lista = [...porEmail.values()].sort((a, b) => (ordem[a.acesso?.papel] ?? 5) - (ordem[b.acesso?.papel] ?? 5) || a.email.localeCompare(b.email));
     const nSem = lista.filter((l) => !l.acesso).length;
     tab.innerHTML = (usuarios ? "" : `<p class="aviso">A lista de quem já entrou ainda não pôde ser lida (publique as regras novas do Firestore). Por enquanto aparecem só os e-mails com acesso.</p>`)
-      + `<p class="sub">${lista.length} e-mail(s): ${lista.length - nSem} com acesso · ${nSem} só com o Painel.</p>`
+      + `<div class="contagem"><span><b>${lista.length}</b> e-mails</span>${Object.entries(C.PAPEIS).map(([k, n]) => { const q = lista.filter((l) => l.acesso?.papel === k).length;
+          return q ? `<span class="pill p-${k}"><b>${q}</b> ${esc(n.split(" (")[0])}</span>` : ""; }).join("")}${nSem ? `<span class="pill"><b>${nSem}</b> só o Painel</span>` : ""}</div>`
       + `<table class="ciclos"><thead><tr><th>E-mail</th><th>Nome</th><th>Acesso</th><th title="Vê o Painel Gerencial">Gerencial</th><th title="O que o perfil Campo pode lançar">Lança</th><th>Último acesso</th><th>Acesso alterado por</th><th></th></tr></thead><tbody>${lista.map((l) => {
       const a = l.acesso, u = l.usuario, eu = l.email === ses.email;
       const foto = u?.foto ? `<img class="contaFoto" src="${esc(u.foto)}" alt="" referrerpolicy="no-referrer">` : `<span class="contaFoto vazia"></span>`;
       const antigo = a && a.papelBruto !== a.papel;   // nome antigo no banco: Salvar regrava com o nome novo
       const tags = (eu ? ` <span class="tag">você</span>` : "") + (l.pedido?.status === "pendente" ? ` <span class="tag warn">pediu acesso</span>` : "")
         + (antigo ? ` <span class="tag" title="Gravado como &quot;${esc(a.papelBruto)}&quot;; clique em Salvar para regravar">a regravar</span>` : "");
-      return `<tr data-email="${esc(l.email)}"${a ? "" : ` class="semAcesso"`}><td><span class="usuEmail">${foto}${esc(l.email)}</span>${tags}</td>
-        <td><input class="acessoNome" data-nome value="${esc(a?.nome || "")}" maxlength="80" placeholder="${esc(u?.nome || "—")}" aria-label="Nome de ${esc(l.email)}"></td>
-        <td><select data-papel${eu ? " disabled title=\"Você não pode tirar o seu próprio acesso de administrador\"" : ""}>${opcoes(a?.papel || SEM, true)}</select></td>
-        <td><input type="checkbox" data-ger${a?.gerencial ? " checked" : ""}${!a || a.papel === "admin" ? " disabled" : ""} aria-label="Painel Gerencial para ${esc(l.email)}"></td>
-        <td class="lanca">${Object.entries(C.LANCAMENTOS).map(([k, n]) => `<label title="${esc(n)}"><input type="checkbox" data-pode="${k}"${a?.pode?.includes(k) ? " checked" : ""}> ${esc(n.split(" (")[0])}</label>`).join("")}</td>
-        <td>${u ? fData(u.ultimo) : usuarios ? `<span class="sub">nunca entrou</span>` : "—"}</td>
-        <td>${a ? `${esc(a.por || "—")}<br><span class="sub">${fData(a.em)}</span>` : "—"}</td>
+      return `<tr class="pessoa${a ? "" : " semAcesso"}" data-email="${esc(l.email)}"><td><span class="usuEmail">${foto}${esc(l.email)}</span>${tags}</td>
+        <td data-l="Nome"><input class="acessoNome" data-nome value="${esc(a?.nome || "")}" maxlength="80" placeholder="${esc(u?.nome || "—")}" aria-label="Nome de ${esc(l.email)}"></td>
+        <td data-l="Acesso"><select data-papel${eu ? " disabled title=\"Você não pode tirar o seu próprio acesso de administrador\"" : ""}>${opcoes(a?.papel || SEM, true)}</select></td>
+        <td data-l="Painel Gerencial"><input type="checkbox" data-ger${a?.gerencial ? " checked" : ""}${!a || a.papel === "admin" ? " disabled" : ""} aria-label="Painel Gerencial para ${esc(l.email)}"></td>
+        <td class="lanca" data-l="Lança">${Object.entries(C.LANCAMENTOS).map(([k, n]) => `<label class="chk" title="${esc(n)}"><input type="checkbox" data-pode="${k}"${a?.pode?.includes(k) ? " checked" : ""}> ${esc(n.split(" (")[0])}</label>`).join("")}</td>
+        <td data-l="Último acesso">${u ? fData(u.ultimo) : usuarios ? `<span class="sub">nunca entrou</span>` : "—"}</td>
+        <td data-l="Alterado por">${a ? `${esc(a.por || "—")}<br><span class="sub">${fData(a.em)}</span>` : "—"}</td>
         <td class="acoesLinha"><button class="btn primary" data-salvar hidden>Salvar</button><button class="btn" data-desfazer hidden>Desfazer</button></td></tr>`; }).join("")}</tbody></table>`;
     // edição na própria linha: ao mudar nome ou acesso aparecem Salvar e Desfazer
     tab.querySelectorAll("tr[data-email]").forEach((tr) => {

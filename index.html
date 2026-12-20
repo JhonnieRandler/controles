@@ -24,8 +24,8 @@
 <meta name="twitter:image" content="https://jhonnierandler.github.io/controles/img/compartilhar.png">
 <!-- tema salvo aplicado já no carregamento (mesma chave dos controles de Dragagem e Estacas) -->
 <script>try { const t = localStorage.getItem("dragagem.tema"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
-<link rel="stylesheet" href="app.css?v=2026.12.21b">
-<script src="controles.js?v=2026.12.21b"></script>
+<link rel="stylesheet" href="app.css?v=2026.12.21e">
+<script src="controles.js?v=2026.12.21e"></script>
 <link rel="icon" type="image/svg+xml" href="img/logo.svg">
 </head>
 <!-- Página de entrada com o link de todos os controles. A lista fica em controles.js. -->
@@ -51,20 +51,25 @@
 <footer id="rodape"></footer>
 <!-- Acessos (só administradores): os mesmos para todos os controles; as regras do Firestore só aceitam gravações de um administrador -->
 <div id="telaAcessos" class="tela-acessos" hidden>
-  <section class="card" style="margin-bottom:14px">
+  <div class="ac-topo">
+    <button class="btn" id="btnVoltar" type="button">← Controles</button>
+    <div><h2>Acessos</h2><p class="sub">O acesso vale para todos os controles: dragagem, estacas e painel gerencial.</p></div>
+  </div>
+  <div class="perfis" id="perfisLeg"></div>
+  <section class="card">
     <h2>Pedidos de acesso</h2>
     <div class="sub">Quem entra com a conta Google pode pedir acesso. Aceite (escolhendo o acesso) ou recuse; a pessoa vê a resposta quando abrir um controle.</div>
     <div id="pedidosTab" style="overflow-x:auto;margin-top:8px"><p class="sub">Carregando…</p></div>
   </section>
   <section class="card">
-    <div class="head"><div><h2>Acessos</h2>
-      <div class="sub">Todos os e-mails que já entraram em algum controle e os cadastrados aqui. O acesso vale para todos os controles (dragagem, estacas e painel gerencial).</div></div></div>
-    <form id="fAcesso" class="acoes" style="align-items:flex-end;margin-bottom:12px">
+    <div class="head"><div><h2>Pessoas</h2>
+      <div class="sub">Todos os e-mails que já entraram em algum controle e os cadastrados aqui.</div></div></div>
+    <form id="fAcesso" class="acoes ac-novo">
       <label class="campo">E-mail <input type="email" name="email" required placeholder="conta.google@gmail.com"></label>
       <label class="campo">Nome <input name="nome" placeholder="opcional"></label>
       <label class="campo">Acesso <select name="papel"></select></label>
       <button class="btn primary">Adicionar</button>
-      <span class="sub" style="align-self:center">para liberar alguém que ainda não entrou</span>
+      <span class="sub">para liberar alguém que ainda não entrou</span>
     </form>
     <div id="acessosTab" style="overflow-x:auto"><p class="sub">Carregando…</p></div>
     <div class="resImp" id="acessosRes"></div>
@@ -104,11 +109,14 @@
   if (marcado) { try { ses = await (await import("./firebase/conta.js")).sessao(); } catch (e) { console.warn("Controles: sem login", e); } }
   window.SESSAO = ses;
   if (ses.gerencial) desenhar(true);
-  (await import("./js/conta.js")).montar(ses);
+  const V = "?v=2026.12.21e"; (await import("./js/conta.js" + V)).montar(ses, { comV: (u) => u + V });
   // Acessos: botão para administradores; o link "Gerenciar acessos" dos controles abre direto (#acessos)
   if (ses.papel === "admin") {
     const bt = document.getElementById("btnAcessos"), tela = document.getElementById("telaAcessos");
-    const mostrar = (sim) => { tela.hidden = !sim; bt.classList.toggle("on", sim); if (sim) tela.scrollIntoView({ behavior: "smooth" }); };
+    // a tela de acessos ocupa o lugar dos cartões; "← Controles" volta
+    const mostrar = (sim) => { tela.hidden = !sim; document.querySelector("main").hidden = sim; document.getElementById("rodape").hidden = sim;
+      bt.classList.toggle("on", sim); scrollTo({ top: 0 }); };
+    document.getElementById("btnVoltar").onclick = () => { mostrar(false); history.replaceState(null, "", location.pathname); };
     bt.hidden = false;
     bt.addEventListener("click", () => { mostrar(tela.hidden); history.replaceState(null, "", tela.hidden ? location.pathname : "#acessos"); });
     if (location.hash === "#acessos") mostrar(true);
