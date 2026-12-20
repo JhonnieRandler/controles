@@ -24,8 +24,8 @@
 <meta name="twitter:image" content="https://jhonnierandler.github.io/controles/img/compartilhar.png">
 <!-- tema salvo aplicado já no carregamento (mesma chave dos controles de Dragagem e Estacas) -->
 <script>try { const t = localStorage.getItem("dragagem.tema"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
-<link rel="stylesheet" href="app.css?v=2026.12.20a">
-<script src="controles.js?v=2026.12.20a"></script>
+<link rel="stylesheet" href="app.css?v=2026.12.21a">
+<script src="controles.js?v=2026.12.21a"></script>
 <link rel="icon" type="image/svg+xml" href="img/logo.svg">
 </head>
 <!-- Página de entrada com o link de todos os controles. A lista fica em controles.js. -->
@@ -75,8 +75,8 @@
   const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
   document.getElementById("logo-csd").outerHTML = svgLogo("csd", "logo topo");
   // cartões restritos (papeis) só aparecem depois que o login confirma o papel (script abaixo)
-  function desenhar(papel) {
-  const L = (window.CONTROLES || []).filter(c => !c.papeis || c.papeis.includes(papel));
+  function desenhar(gerencial) {
+  const L = (window.CONTROLES || []).filter(c => !c.gerencial || gerencial);
   document.getElementById("lista").innerHTML = L.map(c => `
     <a class="ctl" href="${esc(c.url)}">
       ${c.logo && window.LOGOS?.[c.logo] ? svgLogo(c.logo, "ico logo")
@@ -103,7 +103,7 @@
   let marcado = false; try { marcado = ["dragagem.conta", "otws.conta"].some((k) => localStorage.getItem(k)); } catch (e) {}
   if (marcado) { try { ses = await (await import("./firebase/conta.js")).sessao(); } catch (e) { console.warn("Controles: sem login", e); } }
   window.SESSAO = ses;
-  if (ses.papel) desenhar(ses.papel);
+  if (ses.gerencial) desenhar(true);
   (await import("./js/conta.js")).montar(ses);
   // Acessos: botão para administradores; o link "Gerenciar acessos" dos controles abre direto (#acessos)
   if (ses.papel === "admin") {

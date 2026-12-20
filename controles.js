@@ -7,7 +7,7 @@
      logo      desenho do ícone (uma das chaves de LOGOS abaixo); sem logo, o ícone mostra a sigla
      sigla     até 2 letras no ícone do cartão (quando não há logo)
      cor       cor do ícone com sigla (opcional; padrão = azul do tema)
-     papeis    (opcional) só aparece para quem entrou com um destes papéis (coleção acessos do Firebase);
+     gerencial (opcional) só aparece para quem tem a marcação "Painel Gerencial" na lista de acessos;
                a página do controle continua barrando os demais por conta própria                        */
 
 /* Logos (o mesmo selo em todos; as cores seguem o tema pelo CSS: .lf fundo, .li desenho, .ll/.la traços).
@@ -44,6 +44,6 @@ window.CONTROLES = [
     url: "https://jhonnierandler.github.io/painel-gerencial/",
     logo: "gerencial",
     sigla: "Pg",
-    papeis: ["admin", "gerente"],
+    gerencial: true,
   },
 ];
