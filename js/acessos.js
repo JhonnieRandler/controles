@@ -66,12 +66,12 @@ export async function montar(ses) {
     for (const u of usuarios || []) porEmail.set(u.email, { email: u.email, usuario: u });
     for (const a of acessos) porEmail.set(a.email, { ...(porEmail.get(a.email) || { email: a.email }), acesso: a });
     for (const p of pedidos) if (porEmail.has(p.email)) porEmail.get(p.email).pedido = p;
-    const ordem = { admin: 0, gestao: 1, campo: 2 };
+    const ordem = { admin: 0, gestao: 1, campo: 2, fiscal: 3 };
     const lista = [...porEmail.values()].sort((a, b) => (ordem[a.acesso?.papel] ?? 5) - (ordem[b.acesso?.papel] ?? 5) || a.email.localeCompare(b.email));
     const nSem = lista.filter((l) => !l.acesso).length;
     tab.innerHTML = (usuarios ? "" : `<p class="aviso">A lista de quem já entrou ainda não pôde ser lida (publique as regras novas do Firestore). Por enquanto aparecem só os e-mails com acesso.</p>`)
       + `<p class="sub">${lista.length} e-mail(s): ${lista.length - nSem} com acesso · ${nSem} só com o Painel.</p>`
-      + `<table class="ciclos"><thead><tr><th>E-mail</th><th>Nome</th><th>Acesso</th><th title="Vê o Painel Gerencial">Gerencial</th><th>Último acesso</th><th>Acesso alterado por</th><th></th></tr></thead><tbody>${lista.map((l) => {
+      + `<table class="ciclos"><thead><tr><th>E-mail</th><th>Nome</th><th>Acesso</th><th title="Vê o Painel Gerencial">Gerencial</th><th title="O que o perfil Campo pode lançar">Lança</th><th>Último acesso</th><th>Acesso alterado por</th><th></th></tr></thead><tbody>${lista.map((l) => {
       const a = l.acesso, u = l.usuario, eu = l.email === ses.email;
       const foto = u?.foto ? `<img class="contaFoto" src="${esc(u.foto)}" alt="" referrerpolicy="no-referrer">` : `<span class="contaFoto vazia"></span>`;
       const antigo = a && a.papelBruto !== a.papel;   // nome antigo no banco: Salvar regrava com o nome novo
@@ -81,6 +81,7 @@ export async function montar(ses) {
         <td><input class="acessoNome" data-nome value="${esc(a?.nome || "")}" maxlength="80" placeholder="${esc(u?.nome || "—")}" aria-label="Nome de ${esc(l.email)}"></td>
         <td><select data-papel${eu ? " disabled title=\"Você não pode tirar o seu próprio acesso de administrador\"" : ""}>${opcoes(a?.papel || SEM, true)}</select></td>
         <td><input type="checkbox" data-ger${a?.gerencial ? " checked" : ""}${!a || a.papel === "admin" ? " disabled" : ""} aria-label="Painel Gerencial para ${esc(l.email)}"></td>
+        <td class="lanca">${Object.entries(C.LANCAMENTOS).map(([k, n]) => `<label title="${esc(n)}"><input type="checkbox" data-pode="${k}"${a?.pode?.includes(k) ? " checked" : ""}> ${esc(n.split(" (")[0])}</label>`).join("")}</td>
         <td>${u ? fData(u.ultimo) : usuarios ? `<span class="sub">nunca entrou</span>` : "—"}</td>
         <td>${a ? `${esc(a.por || "—")}<br><span class="sub">${fData(a.em)}</span>` : "—"}</td>
         <td class="acoesLinha"><button class="btn primary" data-salvar hidden>Salvar</button><button class="btn" data-desfazer hidden>Desfazer</button></td></tr>`; }).join("")}</tbody></table>`;
@@ -89,22 +90,25 @@ export async function montar(ses) {
       const l = lista.find((x) => x.email === tr.dataset.email), a = l.acesso, inp = tr.querySelector("[data-nome]"), sel = tr.querySelector("[data-papel]"), ger = tr.querySelector("[data-ger]");
       const bS = tr.querySelector("[data-salvar]"), bD = tr.querySelector("[data-desfazer]");
       const papel0 = a?.papel || SEM, nome0 = a?.nome || "", ger0 = !!a?.gerencial, antigo = a && a.papelBruto !== a.papel;
-      const mudou = () => antigo || sel.value !== papel0 || (sel.value !== SEM && (inp.value.trim() !== nome0 || ger.checked !== ger0));
+      const pods = [...tr.querySelectorAll("[data-pode]")], podeAtual = () => pods.filter((x) => x.checked).map((x) => x.dataset.pode).join(","), pode0 = podeAtual();
+      const mudou = () => antigo || sel.value !== papel0 || (sel.value !== SEM && (inp.value.trim() !== nome0 || ger.checked !== ger0 || (sel.value === "campo" && podeAtual() !== pode0)));
       const atualizar = () => {
         const m = mudou(); bS.hidden = bD.hidden = !m; tr.classList.toggle("alterada", m); inp.disabled = sel.value === SEM;
         ger.disabled = sel.value === SEM || sel.value === "admin"; if (sel.value === "admin") ger.checked = true;
+        pods.forEach((x) => { x.disabled = sel.value !== "campo"; if (sel.value === "campo" && papel0 !== "campo" && !pods.some((y) => y.checked)) x.checked = true; });
       };
       atualizar();
-      inp.oninput = atualizar; ger.onchange = atualizar; sel.onchange = () => { if (sel.value !== SEM && !inp.value.trim() && l.usuario?.nome) inp.value = l.usuario.nome; atualizar(); };
+      inp.oninput = atualizar; ger.onchange = atualizar; pods.forEach((x) => (x.onchange = atualizar)); sel.onchange = () => { if (sel.value !== SEM && !inp.value.trim() && l.usuario?.nome) inp.value = l.usuario.nome; atualizar(); };
       inp.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); if (mudou()) bS.click(); } if (e.key === "Escape") bD.click(); };
-      bD.onclick = () => { inp.value = nome0; sel.value = papel0; ger.checked = ger0; atualizar(); };
+      bD.onclick = () => { inp.value = nome0; sel.value = papel0; ger.checked = ger0; pods.forEach((x) => (x.checked = pode0.split(",").includes(x.dataset.pode))); atualizar(); };
       bS.onclick = async () => {
         const papel = sel.value, nome = inp.value.trim();
+        if (papel === "campo" && !podeAtual()) { erro(`Marque o que ${esc(l.email)} pode lançar (estacas e/ou armação).`); return; }
         if (papel === SEM && !confirm(`Remover o acesso de ${l.email}? A pessoa continua vendo o Painel, como qualquer visitante.`)) return;
         bS.disabled = true; bS.textContent = "Salvando…";
         try {
           if (papel === SEM) { await C.removerAcesso(l.email); ok(`Acesso de ${esc(l.email)} removido: agora vê só o Painel.`); }
-          else { await C.salvarAcesso(l.email, papel, nome, ger.checked); ok(`${esc(l.email)} salvo: ${esc(C.PAPEIS[papel])}${nome ? ` · ${esc(nome)}` : ""}.`); }
+          else { await C.salvarAcesso(l.email, papel, nome, ger.checked, podeAtual().split(",").filter(Boolean)); ok(`${esc(l.email)} salvo: ${esc(C.PAPEIS[papel])}${nome ? ` · ${esc(nome)}` : ""}.`); }
           listar();
         } catch (e) { erro(`Não salvo: ${esc(e.message)}`); bS.disabled = false; bS.textContent = "Salvar"; }
       };
