@@ -26,7 +26,10 @@ export async function montar(ses) {
   let pedidos = [];
   const badge = () => {
     const n = pedidos.filter((p) => p.status === "pendente").length, b = document.getElementById("btnAcessos");
-    if (b) b.innerHTML = `Acessos${n ? ` <span class="badge" title="${n} pedido(s) de acesso aguardando">${n}</span>` : ""}`;
+    if (!b) return;
+    // mantém o ícone do botão; só troca o rótulo e o contador de pedidos
+    b.querySelectorAll(".rot,.badge").forEach((e) => e.remove());
+    b.insertAdjacentHTML("beforeend", `<span class="rot">Acessos</span>${n ? `<span class="badge" title="${n} pedido(s) de acesso aguardando">${n}</span>` : ""}`);
   };
   function desenharPedidos() {
     badge();

@@ -24,8 +24,8 @@
 <meta name="twitter:image" content="https://jhonnierandler.github.io/controles/img/compartilhar.png">
 <!-- tema salvo aplicado já no carregamento (mesma chave dos controles de Dragagem e Estacas) -->
 <script>try { const t = localStorage.getItem("dragagem.tema"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
-<link rel="stylesheet" href="app.css?v=2026.12.21e">
-<script src="controles.js?v=2026.12.21e"></script>
+<link rel="stylesheet" href="app.css?v=2026.12.21f">
+<script src="controles.js?v=2026.12.21f"></script>
 <link rel="icon" type="image/svg+xml" href="img/logo.svg">
 </head>
 <!-- Página de entrada com o link de todos os controles. A lista fica em controles.js. -->
@@ -34,13 +34,13 @@
   <div class="marca">
     <span id="logo-csd"></span>
     <div>
-    <h1>Controles — Consórcio Santa Dulce</h1>
+    <h1>Controles<span class="h1-sub"> — Consórcio Santa Dulce</span></h1>
     <div class="src">Painéis de acompanhamento da obra</div>
     </div>
   </div>
   <div class="topo-acoes">
-    <button class="btn" id="btnAcessos" type="button" title="Quem pode ver e editar os controles (só administradores)" hidden>Acessos</button>
-    <button class="btn" id="btnTema" type="button" title="Alternar tema claro/escuro">Tema</button>
+    <button class="btn ic" id="btnAcessos" type="button" title="Quem pode ver e editar os controles (só administradores)" aria-label="Acessos" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM2 21a7 7 0 0 1 14 0M17 3.5a4 4 0 0 1 0 7.5M22 21a7 7 0 0 0-4-6.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="rot">Acessos</span></button>
+    <button class="btn ic" id="btnTema" type="button" title="Alternar tema claro/escuro" aria-label="Alternar tema"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="rot">Tema</span></button>
     <span class="conta" id="conta"></span>
   </div>
 </header>
@@ -109,7 +109,7 @@
   if (marcado) { try { ses = await (await import("./firebase/conta.js")).sessao(); } catch (e) { console.warn("Controles: sem login", e); } }
   window.SESSAO = ses;
   if (ses.gerencial) desenhar(true);
-  const V = "?v=2026.12.21e"; (await import("./js/conta.js" + V)).montar(ses, { comV: (u) => u + V });
+  const V = "?v=2026.12.21f"; (await import("./js/conta.js" + V)).montar(ses, { comV: (u) => u + V });
   // Acessos: botão para administradores; o link "Gerenciar acessos" dos controles abre direto (#acessos)
   if (ses.papel === "admin") {
     const bt = document.getElementById("btnAcessos"), tela = document.getElementById("telaAcessos");
