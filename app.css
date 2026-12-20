@@ -43,3 +43,88 @@ header .marca{display:flex;align-items:center;gap:12px;min-width:0}
 .logo.topo{width:40px;height:40px;flex:none}
 svg.ico{padding:0;background:none}
 @media (max-width:600px){.logo.topo{width:34px;height:34px}}
+.logo .li-s{stroke:var(--brand-ink)}
+.logo .li-t{stroke:#fdb913}
+
+/* ---------- conta (Entrar) e Acessos: copiados do Controle de Dragagem ---------- */
+:root{--warn:#c0392b;--warn-bg:#fdecea;--s-norte:#2e8b57}
+.topo-acoes{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn.on{border-color:var(--brand);color:var(--brand)}
+.btn[hidden]{display:none}
+.tela-acessos{padding:0 20px 40px;max-width:1100px;margin:0 auto}.tela-acessos[hidden]{display:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-width:0}
+.card h2{font-size:16px;margin:0 0 4px}
+.acoes{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.nota{font-size:12px;color:var(--muted)}
+.btn.primary{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.card .sub{font-size:12px;color:var(--muted);margin-bottom:8px}
+.card .head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start}
+table.ciclos{border-collapse:collapse;width:100%;font-size:12px;font-variant-numeric:tabular-nums}
+table.ciclos th{position:sticky;top:0;background:var(--card);text-align:left;border-bottom:2px solid var(--line);padding:6px;cursor:pointer;white-space:nowrap}
+table.ciclos td{border-bottom:1px solid var(--line);padding:4px 6px;white-space:nowrap}
+table.ciclos tr:hover td{background:var(--chip)}
+.resImp{margin-top:10px;font-size:13px}
+.resImp .ok{color:var(--s-norte);font-weight:600}.resImp .erro{color:var(--warn);font-weight:600}
+.conta{display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap}
+.contaEu{font-size:12px;color:var(--muted);max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.contaEu b{color:var(--ink);font-weight:600}
+.dlgConta{border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:16px 18px;width:min(400px,calc(100vw - 32px))}
+.dlgConta::backdrop{background:rgba(0,0,0,.45)}
+.dlgConta .head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.dlgConta h2{font-size:17px;margin:0}
+.dlgConta .sub{font-size:12px;color:var(--muted);margin:4px 0 12px}
+.dlgConta label,.campo{display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:600;margin-bottom:10px}
+.dlgConta input,.campo input,.campo select{font:inherit;font-size:14px;font-weight:400;padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.campo{margin-bottom:0}
+.dlgConta .links{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.lnk{background:none;border:0;padding:0;color:var(--brand);font:inherit;font-size:12px;cursor:pointer;text-decoration:underline}
+.lnk[hidden]{display:none}
+.dlgConta label[hidden]{display:none}
+.dlgConta .links[hidden]{display:none}
+.contaEu.lnk{color:var(--muted);text-decoration:none;font-size:12px}
+.contaEu.lnk:hover b{text-decoration:underline}
+.btn.pend{background:var(--warn-bg);color:var(--warn);border-color:var(--warn)}
+.acessoNome{font:inherit;font-size:13px;padding:3px 6px;border:1px solid var(--line);border-radius:5px;background:var(--bg);color:var(--ink);width:170px}
+.acoesLinha{white-space:nowrap}.acoesLinha .btn{margin-left:4px}.acoesLinha .btn[hidden]{display:none}
+tr.alterada td{background:var(--warn-bg)}
+.gBotao{display:flex;justify-content:center;min-height:44px;margin:6px 0 4px}.gBotao[hidden]{display:none}
+.contaFoto{width:22px;height:22px;border-radius:50%;vertical-align:middle;margin-right:6px}
+.contaEu.lnk{display:inline-flex;align-items:center;gap:0;min-width:0}
+.contaNome,.contaPapel{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.contaPapel::before{content:"·";margin:0 5px;color:var(--muted);font-weight:400}
+/* pedidos de acesso e lista de usuários */
+.dlgConta .acoes[hidden],.contaPedido[hidden]{display:none}
+.dlgConta select,.dlgConta textarea{font:inherit;font-size:14px;font-weight:400;padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);resize:vertical}
+.contaPedido{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}
+.contaPedido h3{font-size:14px;margin:0 0 8px}
+.contaPedido label .sub{display:inline;margin:0;font-weight:400}
+.pedEstado{font-size:13px;margin:0 0 10px;padding:8px 10px;border-radius:8px;background:var(--chip)}
+.pedEstado.pend{background:var(--warn-bg);color:var(--warn)}.pedEstado.ok{color:var(--s-norte)}.pedEstado.rec{color:var(--warn)}
+.contaPapel.pedir{color:var(--brand);text-decoration:underline;text-underline-offset:2px}
+.badge{display:inline-block;min-width:18px;padding:0 5px;margin-left:4px;border-radius:9px;background:var(--warn);color:#fff;font-size:11px;font-weight:700;line-height:18px;text-align:center}
+.pedidos td{vertical-align:top}.pedidos .motivo{max-width:320px;white-space:normal}
+.pedidos .sub{font-size:12px;color:var(--muted)}
+.respondidos{margin-top:10px;font-size:13px}.respondidos summary{cursor:pointer;color:var(--muted)}
+.respondidos ul{margin:6px 0 0;padding-left:18px}.respondidos .ok{color:var(--s-norte)}.respondidos .erro{color:var(--warn)}
+
+/* ---------- acabamento (igual nos três controles): transições, rolagem, cabeçalho no celular ---------- */
+html{scroll-behavior:smooth}
+button,a,input,select,textarea,.chip{transition:background-color .15s ease,border-color .15s ease,color .15s ease,box-shadow .2s ease,transform .15s ease}
+@media (hover:hover){
+  button.btn:not(:disabled):hover{transform:translateY(-1px);box-shadow:0 3px 10px rgba(0,0,0,.14)}
+  button.btn:not(:disabled):active{transform:none;box-shadow:none}
+}
+.tab.on,.tela:not([hidden]){animation:acEntra .22s ease-out}
+dialog[open]{animation:acDlg .2s ease-out}
+@keyframes acEntra{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@keyframes acDlg{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}
+/* barra de rolagem fina na cor do tema (só com mouse; no toque o sistema já esconde) */
+@media (pointer:fine){html,.scroll,dialog,textarea{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--muted) 55%,transparent) transparent}}
+/* a logo volta ao topo */
+header .marca{cursor:pointer;border-radius:10px}
+header .marca:focus-visible{outline:2px solid var(--brand);outline-offset:4px}
+/* celular: o cabeçalho fica preso no topo, some ao rolar para baixo e volta ao rolar para cima */
+@media (max-width:700px){header:has(.marca){position:sticky;top:0;z-index:40;transition:transform .25s ease}header.esconde{transform:translateY(-100%)}}
+/* o esqueleto do carregamento esmaece enquanto a página entra */
+.carregando{transition:opacity .4s ease}.carregando.sai{opacity:0;pointer-events:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}html{scroll-behavior:auto}}

@@ -24,8 +24,8 @@
 <meta name="twitter:image" content="https://jhonnierandler.github.io/controles/img/compartilhar.png">
 <!-- tema salvo aplicado já no carregamento (mesma chave dos controles de Dragagem e Estacas) -->
 <script>try { const t = localStorage.getItem("dragagem.tema"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
-<link rel="stylesheet" href="app.css?v=2026.12.08d">
-<script src="controles.js?v=2026.12.08d"></script>
+<link rel="stylesheet" href="app.css?v=2026.12.20a">
+<script src="controles.js?v=2026.12.20a"></script>
 <link rel="icon" type="image/svg+xml" href="img/logo.svg">
 </head>
 <!-- Página de entrada com o link de todos os controles. A lista fica em controles.js. -->
@@ -38,17 +38,45 @@
     <div class="src">Painéis de acompanhamento da obra</div>
     </div>
   </div>
-  <button class="btn" id="btnTema" type="button" title="Alternar tema claro/escuro">Tema</button>
+  <div class="topo-acoes">
+    <button class="btn" id="btnAcessos" type="button" title="Quem pode ver e editar os controles (só administradores)" hidden>Acessos</button>
+    <button class="btn" id="btnTema" type="button" title="Alternar tema claro/escuro">Tema</button>
+    <span class="conta" id="conta"></span>
+  </div>
 </header>
 <main>
   <p class="intro">Escolha o controle que deseja abrir.</p>
   <nav class="grade" id="lista" aria-label="Controles"></nav>
 </main>
 <footer id="rodape"></footer>
+<!-- Acessos (só administradores): os mesmos para todos os controles; as regras do Firestore só aceitam gravações de um administrador -->
+<div id="telaAcessos" class="tela-acessos" hidden>
+  <section class="card" style="margin-bottom:14px">
+    <h2>Pedidos de acesso</h2>
+    <div class="sub">Quem entra com a conta Google pode pedir acesso. Aceite (escolhendo o acesso) ou recuse; a pessoa vê a resposta quando abrir um controle.</div>
+    <div id="pedidosTab" style="overflow-x:auto;margin-top:8px"><p class="sub">Carregando…</p></div>
+  </section>
+  <section class="card">
+    <div class="head"><div><h2>Acessos</h2>
+      <div class="sub">Todos os e-mails que já entraram em algum controle e os cadastrados aqui. O acesso vale para todos os controles (dragagem, estacas e painel gerencial).</div></div></div>
+    <form id="fAcesso" class="acoes" style="align-items:flex-end;margin-bottom:12px">
+      <label class="campo">E-mail <input type="email" name="email" required placeholder="conta.google@gmail.com"></label>
+      <label class="campo">Nome <input name="nome" placeholder="opcional"></label>
+      <label class="campo">Acesso <select name="papel"></select></label>
+      <button class="btn primary">Adicionar</button>
+      <span class="sub" style="align-self:center">para liberar alguém que ainda não entrou</span>
+    </form>
+    <div id="acessosTab" style="overflow-x:auto"><p class="sub">Carregando…</p></div>
+    <div class="resImp" id="acessosRes"></div>
+    <p class="nota">Cadastre o e-mail da <b>conta Google</b> da pessoa (Gmail ou conta Google da empresa). Ela entra pelo botão <b>Entrar</b> com essa conta, sem senha nova. Sem acesso, a pessoa vê só o que é público.</p>
+  </section>
+</div>
 <script>
   const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
-  const L = window.CONTROLES || [];
   document.getElementById("logo-csd").outerHTML = svgLogo("csd", "logo topo");
+  // cartões restritos (papeis) só aparecem depois que o login confirma o papel (script abaixo)
+  function desenhar(papel) {
+  const L = (window.CONTROLES || []).filter(c => !c.papeis || c.papeis.includes(papel));
   document.getElementById("lista").innerHTML = L.map(c => `
     <a class="ctl" href="${esc(c.url)}">
       ${c.logo && window.LOGOS?.[c.logo] ? svgLogo(c.logo, "ico logo")
@@ -60,12 +88,31 @@
       </span>
     </a>`).join("");
   document.getElementById("rodape").textContent = `${L.length} controle${L.length === 1 ? "" : "s"}`;
+  }
+  desenhar(null);
   document.getElementById("btnTema").onclick = () => {
     const el = document.documentElement;
     const escuro = el.dataset.theme ? el.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
     el.dataset.theme = escuro ? "light" : "dark";
     try { localStorage.setItem("dragagem.tema", el.dataset.theme); } catch (e) {}
   };
+</script>
+<script type="module">
+  // login (o mesmo de todos os controles: mesmo endereço). Quem nunca entrou neste navegador não baixa o Firebase.
+  let ses = { email: null, papel: null };
+  let marcado = false; try { marcado = ["dragagem.conta", "otws.conta"].some((k) => localStorage.getItem(k)); } catch (e) {}
+  if (marcado) { try { ses = await (await import("./firebase/conta.js")).sessao(); } catch (e) { console.warn("Controles: sem login", e); } }
+  window.SESSAO = ses;
+  if (ses.papel) desenhar(ses.papel);
+  (await import("./js/conta.js")).montar(ses);
+  // Acessos: botão para administradores; o link "Gerenciar acessos" dos controles abre direto (#acessos)
+  if (ses.papel === "admin") {
+    const bt = document.getElementById("btnAcessos"), tela = document.getElementById("telaAcessos");
+    const mostrar = (sim) => { tela.hidden = !sim; bt.classList.toggle("on", sim); if (sim) tela.scrollIntoView({ behavior: "smooth" }); };
+    bt.hidden = false;
+    bt.addEventListener("click", () => { mostrar(tela.hidden); history.replaceState(null, "", tela.hidden ? location.pathname : "#acessos"); });
+    if (location.hash === "#acessos") mostrar(true);
+  }
 </script>
 </body>
 </html>
