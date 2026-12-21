@@ -78,7 +78,7 @@ export async function montar(ses) {
     tab.innerHTML = (usuarios ? "" : `<p class="aviso">A lista de quem já entrou ainda não pôde ser lida (publique as regras novas do Firestore). Por enquanto aparecem só os e-mails com acesso.</p>`)
       + `<div class="contagem"><span><b>${lista.length}</b> e-mails</span>${Object.entries(C.PAPEIS).map(([k, n]) => { const q = lista.filter((l) => l.acesso?.papel === k).length;
           return q ? `<span class="pill p-${k}"><b>${q}</b> ${esc(n.split(" (")[0])}</span>` : ""; }).join("")}${nSem ? `<span class="pill"><b>${nSem}</b> só o Painel</span>` : ""}</div>`
-      + `<table class="ciclos"><thead><tr><th>E-mail</th><th>Nome</th><th>Acesso</th><th title="Vê o Painel Gerencial">Gerencial</th><th title="O que o perfil Campo pode lançar">Lança</th><th>Último acesso</th><th>Acesso alterado por</th><th></th></tr></thead><tbody>${lista.map((l) => {
+      + `<table class="ciclos"><thead><tr><th>E-mail</th><th>Nome</th><th>Acesso</th><th title="Vê o Painel Gerencial">Gerencial</th><th title="O que o perfil Produção pode lançar">Lança</th><th>Último acesso</th><th>Acesso alterado por</th><th></th></tr></thead><tbody>${lista.map((l) => {
       const a = l.acesso, u = l.usuario, eu = l.email === ses.email;
       const foto = u?.foto ? `<img class="contaFoto" src="${esc(u.foto)}" alt="" referrerpolicy="no-referrer">` : `<span class="contaFoto vazia"></span>`;
       const antigo = a && a.papelBruto !== a.papel;   // nome antigo no banco: Salvar regrava com o nome novo
@@ -110,7 +110,7 @@ export async function montar(ses) {
       bD.onclick = () => { inp.value = nome0; sel.value = papel0; ger.checked = ger0; pods.forEach((x) => (x.checked = pode0.split(",").includes(x.dataset.pode))); atualizar(); };
       bS.onclick = async () => {
         const papel = sel.value, nome = inp.value.trim();
-        if (papel === "campo" && !podeAtual()) { erro(`Marque o que ${esc(l.email)} pode lançar (estacas e/ou armação).`); return; }
+        if (papel === "campo" && !podeAtual()) { erro(`Marque o que ${esc(l.email)} pode lançar (estacas, armação e/ou concretagem).`); return; }
         if (papel === SEM && !confirm(`Remover o acesso de ${l.email}? A pessoa continua vendo o Painel, como qualquer visitante.`)) return;
         bS.disabled = true; bS.textContent = "Salvando…";
         try {
