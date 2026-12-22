@@ -16,10 +16,16 @@ export async function montar(ses) {
   if (!tab || !f) return;
   const opcoes = (sel, comSem) => (comSem ? `<option value="${SEM}"${!sel ? " selected" : ""}>Só o Painel (sem acesso)</option>` : "")
     + Object.entries(C.PAPEIS).map(([k, n]) => `<option value="${k}" title="${esc(n)}"${k === sel ? " selected" : ""}>${esc(n.split(" (")[0])}</option>`).join("");
+  // o que a Produção lança: caixas ligadas só quando o perfil escolhido é Produção
+  const caixas = (marcadas = []) => Object.entries(C.LANCAMENTOS).map(([k, n]) => `<label class="chk" title="${esc(n)}"><input type="checkbox" data-pode="${k}"${marcadas.includes(k) ? " checked" : ""}> ${esc(n.split(" (")[0])}</label>`).join("");
+  const marcadas = (el) => [...el.querySelectorAll("[data-pode]:checked")].map((x) => x.dataset.pode);
+  const ligarCaixas = (el, sel) => { const at = () => el.querySelectorAll("[data-pode]").forEach((x) => (x.disabled = sel.value !== "campo")); sel.addEventListener("change", at); at(); };
+  const faltaLanca = (email) => erro(`Marque o que ${esc(email)} pode lançar (estacas, armação, concretagem e/ou pré-moldados).`);
   // legenda dos perfis (uma vez, no topo da lista), no lugar da descrição longa em cada seletor
   const leg = document.getElementById("perfisLeg");
   if (leg) leg.innerHTML = Object.entries(C.PAPEIS).map(([k, n]) => { const [nome, resto] = n.split(" ("); return `<div class="perfil p-${k}"><b>${esc(nome)}</b><span>${esc((resto || "").replace(/\)$/, ""))}</span></div>`; }).join("");
   f.elements.papel.innerHTML = opcoes("campo");
+  const fPode = document.getElementById("fPode"); fPode.innerHTML = caixas(); ligarCaixas(fPode, f.elements.papel);
   const ok = (h) => (res.innerHTML = `<span class="ok">${h}</span>`), erro = (h) => (res.innerHTML = `<span class="erro">${h}</span>`);
 
   /* ---------- pedidos de acesso (ao vivo) ---------- */
@@ -36,22 +42,25 @@ export async function montar(ses) {
     if (!elPed) return;
     const pend = pedidos.filter((p) => p.status === "pendente").sort((a, b) => ms(a.em) - ms(b.em));
     const resp = pedidos.filter((p) => p.status !== "pendente").sort((a, b) => ms(b.respondido) - ms(a.respondido)).slice(0, 8);
-    elPed.innerHTML = (pend.length ? `<table class="ciclos pedidos"><thead><tr><th>Quem pede</th><th>Acesso pedido</th><th>Motivo</th><th>Pedido em</th><th>Liberar como</th><th></th></tr></thead><tbody>${pend.map((p) => `
+    elPed.innerHTML = (pend.length ? `<table class="ciclos pedidos"><thead><tr><th>Quem pede</th><th>Acesso pedido</th><th>Motivo</th><th>Pedido em</th><th>Liberar como</th><th title="O que o perfil Produção pode lançar">Lança</th><th></th></tr></thead><tbody>${pend.map((p) => `
       <tr data-email="${esc(p.email)}"><td><b>${esc(p.nome || "—")}</b><br><span class="sub">${esc(p.email)}</span></td>
-        <td>${esc(C.PAPEIS[p.papel] || p.papel)}</td><td class="motivo">${esc(p.motivo || "—")}</td><td>${fData(p.em)}</td>
+        <td title="${esc(C.PAPEIS[p.papel] || "")}">${esc((C.PAPEIS[p.papel] || p.papel).split(" (")[0])}</td><td class="motivo">${esc(p.motivo || "—")}</td><td>${fData(p.em)}</td>
         <td><select data-papel>${opcoes(p.papel)}</select></td>
+        <td class="lanca">${caixas()}</td>
         <td class="acoesLinha"><button class="btn primary" data-aceitar>Aceitar</button><button class="btn" data-recusar>Recusar</button></td></tr>`).join("")}</tbody></table>`
       : `<p class="sub">Nenhum pedido aguardando.</p>`)
       + (resp.length ? `<details class="respondidos"><summary>Respondidos recentemente (${resp.length})</summary><ul>${resp.map((p) =>
         `<li><b>${esc(p.nome || p.email)}</b> — ${esc(C.PAPEIS[p.papel] || p.papel)}: <span class="${p.status === "aceita" ? "ok" : "erro"}">${p.status === "aceita" ? "aceito" : "recusado"}</span> por ${esc(p.por || "—")} em ${fData(p.respondido)}${p.resposta ? ` · “${esc(p.resposta)}”` : ""}</li>`).join("")}</ul></details>` : "");
     elPed.querySelectorAll("tr[data-email]").forEach((tr) => {
       const p = pedidos.find((x) => x.email === tr.dataset.email), sel = tr.querySelector("[data-papel]");
+      ligarCaixas(tr, sel);
       const responder = async (aceitar, botao) => {
         let resposta = null;
+        const pode = marcadas(tr); if (aceitar && sel.value === "campo" && !pode.length) return faltaLanca(p.email);
         if (!aceitar) { resposta = prompt(`Recusar o pedido de ${p.email}?\nSe quiser, escreva o motivo (a pessoa vê):`, ""); if (resposta === null) return; }
         tr.querySelectorAll("button").forEach((b) => (b.disabled = true)); botao.textContent = aceitar ? "Aceitando…" : "Recusando…";
         try {
-          await C.responderPedido(p.email, aceitar, sel.value, p.nome, resposta);
+          await C.responderPedido(p.email, aceitar, sel.value, p.nome, resposta, pode);
           aceitar ? ok(`${esc(p.email)} agora tem acesso: ${esc(C.PAPEIS[sel.value])}. Basta a pessoa recarregar o painel.`) : ok(`Pedido de ${esc(p.email)} recusado.`);
           listar();
         } catch (e) { erro(`Não foi possível responder: ${esc(e.message)}`); tr.querySelectorAll("button").forEach((b) => (b.disabled = false)); botao.textContent = aceitar ? "Aceitar" : "Recusar"; }
@@ -88,7 +97,7 @@ export async function montar(ses) {
         <td data-l="Nome"><input class="acessoNome" data-nome value="${esc(a?.nome || "")}" maxlength="80" placeholder="${esc(u?.nome || "—")}" aria-label="Nome de ${esc(l.email)}"></td>
         <td data-l="Acesso"><select data-papel${eu ? " disabled title=\"Você não pode tirar o seu próprio acesso de administrador\"" : ""}>${opcoes(a?.papel || SEM, true)}</select></td>
         <td data-l="Painel Gerencial"><input type="checkbox" data-ger${a?.gerencial ? " checked" : ""}${!a || a.papel === "admin" ? " disabled" : ""} aria-label="Painel Gerencial para ${esc(l.email)}"></td>
-        <td class="lanca" data-l="Lança">${Object.entries(C.LANCAMENTOS).map(([k, n]) => `<label class="chk" title="${esc(n)}"><input type="checkbox" data-pode="${k}"${a?.pode?.includes(k) ? " checked" : ""}> ${esc(n.split(" (")[0])}</label>`).join("")}</td>
+        <td class="lanca" data-l="Lança">${caixas(a?.pode)}</td>
         <td data-l="Último acesso">${u ? fData(u.ultimo) : usuarios ? `<span class="sub">nunca entrou</span>` : "—"}</td>
         <td data-l="Alterado por">${a ? `${esc(a.por || "—")}<br><span class="sub">${fData(a.em)}</span>` : "—"}</td>
         <td class="acoesLinha"><button class="btn primary" data-salvar hidden>Salvar</button><button class="btn" data-desfazer hidden>Desfazer</button></td></tr>`; }).join("")}</tbody></table>`;
@@ -102,7 +111,7 @@ export async function montar(ses) {
       const atualizar = () => {
         const m = mudou(); bS.hidden = bD.hidden = !m; tr.classList.toggle("alterada", m); inp.disabled = sel.value === SEM;
         ger.disabled = sel.value === SEM || sel.value === "admin"; if (sel.value === "admin") ger.checked = true;
-        pods.forEach((x) => { x.disabled = sel.value !== "campo"; if (sel.value === "campo" && papel0 !== "campo" && !pods.some((y) => y.checked)) x.checked = true; });
+        pods.forEach((x) => { x.disabled = sel.value !== "campo"; });
       };
       atualizar();
       inp.oninput = atualizar; ger.onchange = atualizar; pods.forEach((x) => (x.onchange = atualizar)); sel.onchange = () => { if (sel.value !== SEM && !inp.value.trim() && l.usuario?.nome) inp.value = l.usuario.nome; atualizar(); };
@@ -110,7 +119,7 @@ export async function montar(ses) {
       bD.onclick = () => { inp.value = nome0; sel.value = papel0; ger.checked = ger0; pods.forEach((x) => (x.checked = pode0.split(",").includes(x.dataset.pode))); atualizar(); };
       bS.onclick = async () => {
         const papel = sel.value, nome = inp.value.trim();
-        if (papel === "campo" && !podeAtual()) { erro(`Marque o que ${esc(l.email)} pode lançar (estacas, armação, concretagem e/ou pré-moldados).`); return; }
+        if (papel === "campo" && !podeAtual()) return faltaLanca(l.email);
         if (papel === SEM && !confirm(`Remover o acesso de ${l.email}? A pessoa continua vendo o Painel, como qualquer visitante.`)) return;
         bS.disabled = true; bS.textContent = "Salvando…";
         try {
@@ -124,11 +133,12 @@ export async function montar(ses) {
 
   f.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const email = f.elements.email.value.trim().toLowerCase(), papel = f.elements.papel.value, nome = f.elements.nome.value.trim();
+    const email = f.elements.email.value.trim().toLowerCase(), papel = f.elements.papel.value, nome = f.elements.nome.value.trim(), pode = marcadas(f);
+    if (papel === "campo" && !pode.length) return faltaLanca(email);
     try {
-      await C.salvarAcesso(email, papel, nome);
+      await C.novoAcesso(email, papel, nome, pode);
       ok(`${esc(email)} cadastrado: ${esc(C.PAPEIS[papel])}.</span> Peça para a pessoa abrir o painel e clicar em <b>Entrar</b> com a conta Google deste e-mail.<span>`);
-      f.reset(); f.elements.papel.value = "campo"; listar();
+      f.reset(); f.elements.papel.value = "campo"; f.elements.papel.dispatchEvent(new Event("change")); listar();
     } catch (err) { erro(`Não salvo: ${esc(err.message)}`); }
   });
   listar();

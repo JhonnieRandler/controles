@@ -24,8 +24,8 @@
 <meta name="twitter:image" content="https://jhonnierandler.github.io/controles/img/compartilhar.png">
 <!-- tema salvo aplicado já no carregamento (mesma chave dos controles de Dragagem e Estacas) -->
 <script>try { const t = localStorage.getItem("dragagem.tema"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
-<link rel="stylesheet" href="app.css?v=2026.12.23i">
-<script src="controles.js?v=2026.12.23i"></script>
+<link rel="stylesheet" href="app.css?v=2026.12.23j">
+<script src="controles.js?v=2026.12.23j"></script>
 <link rel="icon" type="image/svg+xml" href="img/logo.svg">
 </head>
 <!-- Página de entrada com o link de todos os controles. A lista fica em controles.js. -->
@@ -68,6 +68,7 @@
       <label class="campo">E-mail <input type="email" name="email" required placeholder="conta.google@gmail.com"></label>
       <label class="campo">Nome <input name="nome" placeholder="opcional"></label>
       <label class="campo">Acesso <select name="papel"></select></label>
+      <span class="lanca" id="fPode" role="group" aria-label="O que a Produção pode lançar"></span>
       <button class="btn primary">Adicionar</button>
       <span class="sub">para liberar alguém que ainda não entrou</span>
     </form>
@@ -109,7 +110,7 @@
   if (marcado) { try { ses = await (await import("./firebase/conta.js")).sessao(); } catch (e) { console.warn("Controles: sem login", e); } }
   window.SESSAO = ses;
   if (ses.gerencial) desenhar(true);
-  const V = "?v=2026.12.23i"; (await import("./js/conta.js" + V)).montar(ses, { comV: (u) => u + V });
+  const V = "?v=2026.12.23j"; (await import("./js/conta.js" + V)).montar(ses, { comV: (u) => u + V });
   // Acessos: botão para administradores; o link "Gerenciar acessos" dos controles abre direto (#acessos)
   if (ses.papel === "admin") {
     const bt = document.getElementById("btnAcessos"), tela = document.getElementById("telaAcessos");
