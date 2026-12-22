@@ -1,6 +1,6 @@
 /* Firebase do projeto otws-csd — inicialização única, reutilizável por qualquer controle/aplicação.
-   Copie a pasta firebase/ (firebase-init.js + controles.js) para outra aplicação e crie um módulo
-   próprio do controle (como dragagem.js) com o mapeamento dos dados.
+   Uma cópia só, usada por todos os sites (../controles/firebase/); cada controle tem o seu módulo
+   próprio (como dragagem.js) com o mapeamento dos dados.
    A apiKey do Firebase Web é pública por natureza: quem protege os dados são as regras do Firestore
    (firestore.rules). */
 import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";

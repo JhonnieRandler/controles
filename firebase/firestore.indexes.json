@@ -1,0 +1,9 @@
+{
+  "indexes": [],
+  "fieldOverrides": [
+    { "collectionGroup": "fabricacao", "fieldPath": "itens", "indexes": [] },
+    { "collectionGroup": "apontamentos", "fieldPath": "itens", "indexes": [] },
+    { "collectionGroup": "interno", "fieldPath": "itens", "indexes": [] },
+    { "collectionGroup": "campo", "fieldPath": "itens", "indexes": [] }
+  ]
+}

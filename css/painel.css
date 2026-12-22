@@ -1,0 +1,138 @@
+/* Peças iguais em Estacas, Pré-moldados e Painel Gerencial (abas, cartões, tabelas, etiquetas, planta). Carregado depois do base.css
+   e antes do app.css de cada um */
+
+/* ---------- cabeçalho (igual ao Controle de Dragagem) ---------- */
+main{padding:16px 20px 40px;max-width:1500px;margin:0 auto}
+
+/* ---------- abas ---------- */
+.abas{display:flex;gap:4px;margin:0 0 14px;box-shadow:inset 0 -1px var(--line);overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
+.abas button:hover{color:var(--ink)}
+.tab{display:none}
+.tab.on{display:block}
+
+/* ---------- botões e campos ---------- */
+button.btn.sec:hover{border-color:var(--brand)}
+button.btn.sm{padding:4px 9px;font-size:12px}
+button.btn:disabled{opacity:.55;cursor:default}
+header button.btn{background:var(--card);color:var(--ink);border-color:var(--line)}
+header button.btn:hover{border-color:var(--brand)}
+input,select,textarea{font:inherit;font-size:13px;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
+input:disabled,select:disabled{opacity:.6}
+
+/* ---------- filtros (cartão como na dragagem) ---------- */
+.filters{display:flex;gap:10px 14px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+.seg-tabs{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.seg-tabs label{font-size:12px}
+.seg-group{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg-group button:last-child{border-right:0}
+.seg-group button:disabled{opacity:.35;cursor:not-allowed}
+
+/* ---------- cartões e indicadores ---------- */
+.grid{display:grid;gap:10px}
+.card h2{font-size:15px;margin:0 0 8px;font-weight:600}
+.kpi{display:flex;flex-direction:column}
+.kpi .v{font-size:26px;font-weight:600;line-height:1.2;margin:2px 0;font-variant-numeric:tabular-nums}
+.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.two-eq{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
+@media (max-width:1000px){.three,.two-eq{grid-template-columns:1fr}}
+.bar{height:10px;background:var(--grid);border-radius:6px;overflow:hidden;display:flex}
+.bar>i{display:block;height:100%}
+
+/* ---------- tabelas ---------- */
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{background:var(--th);font-weight:600;position:sticky;top:0;color:var(--ink)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+tbody tr.click{cursor:pointer}
+tbody tr.click:hover{background:var(--hover)}
+tr.sel td{background:var(--sel) !important}
+.scroll{overflow:auto;max-height:70vh}
+.pill{display:inline-block;padding:2px 8px;border-radius:10px;font-size:12px;font-weight:600}
+.btn.bad{background:#d93025;border-color:#d93025}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+
+/* ---------- planta ---------- */
+#mapa-svg svg{width:100%;height:clamp(340px,48vh,580px);display:block;background:var(--pl-papel);border-radius:6px;border:1px solid var(--pl-borda);cursor:grab;touch-action:none}
+#mapa-svg svg.arrastando{cursor:grabbing}
+#mapa-svg svg, #mapa-svg svg *{-webkit-user-select:none;user-select:none}
+#mapa-svg .est{cursor:pointer}
+#mapa-svg polygon.seg,#rel-folha.com-fundo polygon.seg{fill-opacity:.55}
+#mapa-svg .est:hover circle{stroke:var(--ink);stroke-width:.35}
+.planta-topo{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.planta-topo h2{margin:0}
+.planta-ctl{display:flex;gap:8px;align-items:center;font-size:12px;flex-wrap:wrap}
+.planta-ctl .so-toque{display:none}
+@media (pointer:coarse){.planta-ctl .so-mouse{display:none}}
+@media (pointer:coarse){.planta-ctl .so-toque{display:inline}}
+@media (max-width:640px){.planta-ctl .dica{flex-basis:100%}}
+@media (max-width:640px){.planta-ctl .btn,.planta-ctl label{white-space:nowrap}}
+
+/* ---------- ficha da estaca ---------- */
+dialog{border:1px solid var(--line);border-radius:12px;padding:0;width:min(920px,96vw);max-height:92vh;box-shadow:0 10px 40px rgba(0,0,0,.25);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.dlg-h{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--soft);position:sticky;top:0}
+.dlg-b{padding:16px;overflow:auto;max-height:calc(92vh - 56px)}
+.toast.on{opacity:1}
+.rel-bar select{padding:4px 6px}
+.rel-bar .esp{flex:1}
+.rel-bar .btn.sec{background:transparent;color:#fff;border-color:rgba(255,255,255,.4)}
+.rel-bar .btn.sec:hover{background:rgba(255,255,255,.1);border-color:#fff}
+.rel-palco{flex:1;position:relative;overflow:hidden}
+.rf-cab h1{margin:0;font-size:34px;font-weight:800;letter-spacing:.02em;text-transform:uppercase}
+.rf-cab-d{display:flex;flex-direction:column;align-items:flex-end}
+.rf-cab-d span{font-size:14px;opacity:.75}
+.rf-esq,.rf-dir{display:flex;flex-direction:column;gap:10px;min-height:0}
+.rf-planta{flex:1;display:flex;flex-direction:column;min-height:0}
+.rf-planta svg{flex:1;min-height:0;width:100%;height:auto}
+.rf-dir{justify-content:space-between}
+.rf-dir{gap:8px}
+.rf-dir .rf-card{padding:10px 14px}
+.rf-dir .rf-lin{margin:2px 0 6px}
+.rf-dir.aperta{gap:4px}
+.rf-dir.aperta .rf-card{padding:6px 14px}
+.rf-dir.aperta .rf-lin{margin:0 0 3px}
+.rf-card h3 small{text-transform:none;font-weight:400;letter-spacing:0;margin-left:6px}
+.rf-planta svg{display:block;background:#fdfdfb;border-radius:8px;border:1px solid #e3e7ec}
+.rf-leg i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.rf-leg i.q{border-radius:2px;border:1px dashed #3b7dd8}
+.rf-segs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.rf-barra.alta{height:20px;border-radius:10px}
+.rf-barra>i{position:absolute;left:0;top:0;bottom:0;background:#2e8b57;border-radius:inherit}
+.rf-barra>b{position:absolute;top:-4px;bottom:-4px;width:3px;margin-left:-1.5px;border-radius:2px}
+.rf-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.rf-kpis b small{font-size:18px;color:#5a6676}
+.rf-kpis.mini b{font-size:24px}
+.rf-kpis.q4{grid-template-columns:repeat(4,1fr);gap:8px}
+.rf-kpis.q4 b{font-size:21px}
+.rf-kpis.q4 span{font-size:12px}
+.rf-kpis.prod{gap:6px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.rf-kpis.prod.q3{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:6px}
+.rf-kpis.prod b{font-size:21px}
+.rf-kpis.prod span{font-size:12px}
+.rf-kpis.prod b,.rf-kpis.prod span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rf-kpis.prod>.pt{background:#eaf2fb}
+.rf-kpis.prod>.pt b{color:#0f5c8c}
+.rf-lin-t small{color:#5a6676;font-size:12px;margin-left:6px}
+@media print{.rel-palco{overflow:visible}}
+@media print{.rel-folha,.rel-folha *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+
+/* ---------- acesso: o que cada modo vê (o modo vem de js/iniciar.js; quem barra de verdade são as regras) ---------- */
+body:not([data-modo="edicao"]) .so-editor{display:none !important}
+body:not([data-modo="edicao"]):not([data-modo="cronograma"]) .so-cron{display:none !important}
+.carregando[hidden]{display:none}
+@keyframes skBrilho{0%{background-position:100% 0}100%{background-position:0 0}}
+.sk-filtros{gap:14px}
+.sk-kpi{min-height:96px}
+body.pronto main{animation:skEntra .35s ease-out}
+@keyframes skEntra{from{opacity:0}to{opacity:1}}
+
+/* ---------- conta (login com o Google, igual ao Controle de Dragagem) ---------- */
+#conta .lnk:hover{border-color:var(--brand)}
+.contaNome{max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dlgConta .head .btn{background:var(--card);color:var(--ink);border:1px solid var(--line);padding:2px 10px;font-size:18px;line-height:1}
+.dlgConta label[hidden],.dlgConta .acoes[hidden],.contaPedido[hidden],.gBotao[hidden]{display:none}
+.dlgConta input,.dlgConta select,.dlgConta textarea{font:inherit;font-size:14px;font-weight:400;padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);resize:vertical}
+.dlgConta .acoes{display:flex;gap:8px}
+.dlgConta .btn.primary{background:var(--brand);color:#fff}
+.vx-tab tr.click{cursor:pointer}
+.vx-tab tr.click:hover td{background:var(--soft)}

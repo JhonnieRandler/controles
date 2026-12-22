@@ -1,27 +1,16 @@
 /* Controles — página de entrada. Mesma linguagem visual dos controles de Dragagem e Estacas
    (cores, cabeçalho, cartões e tema claro/escuro; a preferência de tema "dragagem.tema" é a mesma em todos). */
 :root{
-  color-scheme: light;
-  --bg:#f4f6f8; --card:#ffffff; --ink:#191919; --muted:#666666; --line:#e2e6ea; --grid:#eef1f4;
-  --brand:#0f5c8c; --brand-ink:#fff; --chip:#eef3f7; --hover:#eef5fb;
+  --hover:#eef5fb;
 }
 @media (prefers-color-scheme: dark){
   :root:where(:not([data-theme="light"])){
-    color-scheme: dark;
-    --bg:#111315; --card:#191919; --ink:#efefef; --muted:#9c9c9c; --line:#2d3136; --grid:#24272b;
-    --brand:#4a9fd8; --brand-ink:#0b1116; --chip:#23282d; --hover:#1f2a33;
+    --hover:#1f2a33;
   }
 }
 :root[data-theme="dark"]{
-  color-scheme: dark;
-  --bg:#111315; --card:#191919; --ink:#efefef; --muted:#9c9c9c; --line:#2d3136; --grid:#24272b;
-  --brand:#4a9fd8; --brand-ink:#0b1116; --chip:#23282d; --hover:#1f2a33;
+  --hover:#1f2a33;
 }
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "Segoe UI",system-ui,sans-serif}
-header{--lado:max(20px,calc((100% - 1500px) / 2 + 20px));display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px var(--lado);background:var(--card);border-bottom:1px solid var(--line)}
-header h1{font-size:18px;margin:0}
-header .src{color:var(--muted);font-size:12px}
 .btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;padding:6px 10px;cursor:pointer;font:inherit;font-size:13px}
 .btn:hover{border-color:var(--brand)}
 main{padding:20px 20px 40px;max-width:1500px;margin:0 auto}main[hidden],footer[hidden]{display:none}
@@ -43,16 +32,12 @@ header .marca{display:flex;align-items:center;gap:12px;min-width:0}
 .logo.topo{width:40px;height:40px;flex:none}
 svg.ico{padding:0;background:none}
 @media (max-width:600px){.logo.topo{width:34px;height:34px}}
-.logo .li-s{stroke:var(--brand-ink)}
-.logo .li-t{stroke:#fdb913}
 
 /* ---------- conta (Entrar) e Acessos: copiados do Controle de Dragagem ---------- */
 :root{--warn:#c0392b;--warn-bg:#fdecea;--s-norte:#2e8b57}
-.topo-acoes{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .btn.on{border-color:var(--brand);color:var(--brand)}
 .btn[hidden]{display:none}
 .tela-acessos{padding:20px 20px 48px;max-width:1500px;margin:0 auto;display:flex;flex-direction:column;gap:16px}.tela-acessos[hidden]{display:none}
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-width:0}
 .card h2{font-size:16px;margin:0 0 4px}
 .acoes{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .nota{font-size:12px;color:var(--muted)}
@@ -69,18 +54,15 @@ table.ciclos tr:hover td{background:var(--chip)}
 .contaEu{font-size:12px;color:var(--muted);max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .contaEu b{color:var(--ink);font-weight:600}
 .dlgConta{border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:16px 18px;width:min(400px,calc(100vw - 32px))}
-.dlgConta::backdrop{background:rgba(0,0,0,.45)}
 .dlgConta .head{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .dlgConta h2{font-size:17px;margin:0}
 .dlgConta .sub{font-size:12px;color:var(--muted);margin:4px 0 12px}
 .dlgConta label,.campo{display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:600;margin-bottom:10px}
 .dlgConta input,.campo input,.campo select{font:inherit;font-size:14px;font-weight:400;padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
 .campo{margin-bottom:0}
-.dlgConta .links{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
 .lnk{background:none;border:0;padding:0;color:var(--brand);font:inherit;font-size:12px;cursor:pointer;text-decoration:underline}
 .lnk[hidden]{display:none}
 .dlgConta label[hidden]{display:none}
-.dlgConta .links[hidden]{display:none}
 .contaEu.lnk{color:var(--muted);text-decoration:none;font-size:12px}
 .contaEu.lnk:hover b{text-decoration:underline}
 .btn.pend{background:var(--warn-bg);color:var(--warn);border-color:var(--warn)}
@@ -108,27 +90,16 @@ tr.alterada td{background:var(--warn-bg)}
 .respondidos ul{margin:6px 0 0;padding-left:18px}.respondidos .ok{color:var(--s-norte)}.respondidos .erro{color:var(--warn)}
 
 /* ---------- acabamento (igual nos três controles): transições, rolagem, cabeçalho no celular ---------- */
-html{scroll-behavior:smooth}
 button,a,input,select,textarea,.chip{transition:background-color .15s ease,border-color .15s ease,color .15s ease,box-shadow .2s ease,transform .15s ease}
-@media (hover:hover){
-  button.btn:not(:disabled):hover{transform:translateY(-1px);box-shadow:0 3px 10px rgba(0,0,0,.14)}
-  button.btn:not(:disabled):active{transform:none;box-shadow:none}
-}
-.tab.on,.tela:not([hidden]){animation:acEntra .22s ease-out}
-dialog[open]{animation:acDlg .2s ease-out}
-@keyframes acEntra{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
-@keyframes acDlg{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}
+
 /* barra de rolagem fina na cor do tema (só com mouse; no toque o sistema já esconde) */
-@media (pointer:fine){html,.scroll,dialog,textarea{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--muted) 55%,transparent) transparent}}
+
 /* a logo volta ao topo */
 header .marca{cursor:pointer;border-radius:10px}
 header .marca:focus-visible{outline:2px solid var(--brand);outline-offset:4px}
 /* celular: o cabeçalho fica preso no topo, some ao rolar para baixo e volta ao rolar para cima */
-@media (max-width:700px){header:has(.marca){position:sticky;top:0;z-index:40;transition:transform .25s ease}header.esconde{transform:translateY(-100%)}}
-/* o esqueleto do carregamento esmaece enquanto a página entra */
-.carregando{transition:opacity .4s ease}.carregando.sai{opacity:0;pointer-events:none}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}html{scroll-behavior:auto}}
 
+/* o esqueleto do carregamento esmaece enquanto a página entra */
 
 /* ---------- tela de Acessos ---------- */
 .ac-topo{display:flex;gap:16px;align-items:center}
@@ -194,10 +165,8 @@ td.lanca{white-space:nowrap}
 
 /* cabeçalho compacto no celular (o mesmo dos controles): título curto, botões com ícone numa linha, conta só com a foto */
 button.btn.ic{display:inline-flex;align-items:center;justify-content:center;gap:6px}
-button.btn.ic svg{width:16px;height:16px;flex:none}
 button.btn.ic[hidden]{display:none}
 @media (max-width:700px){
-  header{padding:10px 14px;gap:8px}
   header h1{font-size:16px;line-height:1.3}
   header .h1-sub{display:none}
   header .marca{width:100%}

@@ -1,0 +1,75 @@
+/* Base visual dos controles da obra: cores do tema (claro/escuro) e peças iguais em todos. Carregado antes do CSS de cada um;
+   mudar uma cor aqui muda em todos os sites. O que é de um controle só fica no app.css dele */
+:root{
+  color-scheme: light;
+  --bg:#f4f6f8;
+  --card:#ffffff;
+  --ink:#191919;
+  --muted:#666666;
+  --line:#e2e6ea;
+  --grid:#eef1f4;
+  --brand:#0f5c8c;
+  --brand-ink:#fff;
+  --chip:#eef3f7;
+}
+@media (prefers-color-scheme: dark){
+  :root:where(:not([data-theme="light"])){
+    color-scheme: dark;
+    --bg:#111315;
+    --card:#191919;
+    --ink:#efefef;
+    --muted:#9c9c9c;
+    --line:#2d3136;
+    --grid:#24272b;
+    --brand:#4a9fd8;
+    --brand-ink:#0b1116;
+    --chip:#23282d;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --bg:#111315;
+  --card:#191919;
+  --ink:#efefef;
+  --muted:#9c9c9c;
+  --line:#2d3136;
+  --grid:#24272b;
+  --brand:#4a9fd8;
+  --brand-ink:#0b1116;
+  --chip:#23282d;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "Segoe UI",system-ui,sans-serif}
+
+/* ---------- cabeçalho (igual ao Controle de Dragagem) ---------- */
+header{--lado:max(20px,calc((100% - 1500px) / 2 + 20px));display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px var(--lado);background:var(--card);border-bottom:1px solid var(--line)}
+header h1{font-size:18px;margin:0}
+header .src{color:var(--muted);font-size:12px}
+.topo-acoes{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+/* ---------- abas ---------- */
+.abas::-webkit-scrollbar{display:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-width:0}
+.esqueleto header{min-height:62px}
+
+/* ---------- conta (login com o Google, igual ao Controle de Dragagem) ---------- */
+.dlgConta::backdrop{background:rgba(0,0,0,.45)}
+
+/* ---------- acabamento (igual nos três controles): transições, rolagem, cabeçalho no celular ---------- */
+html{scroll-behavior:smooth}
+@media (hover:hover){button.btn:not(:disabled):hover{transform:translateY(-1px);box-shadow:0 3px 10px rgba(0,0,0,.14)}}
+@media (hover:hover){button.btn:not(:disabled):active{transform:none;box-shadow:none}}
+
+/* ---------- acabamento (igual nos três controles): transições, rolagem, cabeçalho no celular ---------- */
+.tab.on,.tela:not([hidden]){animation:acEntra .22s ease-out}
+dialog[open]{animation:acDlg .2s ease-out}
+@keyframes acEntra{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@keyframes acDlg{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}
+@media (pointer:fine){html,.scroll,dialog,textarea{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--muted) 55%,transparent) transparent}}
+@media (max-width:700px){header:has(.marca){position:sticky;top:0;z-index:40;transition:transform .25s ease}}
+@media (max-width:700px){header.esconde{transform:translateY(-100%)}}
+.carregando.sai{opacity:0;pointer-events:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+button.btn.ic svg{width:16px;height:16px;flex:none}
+@media (max-width:700px){header{padding:10px 14px;gap:8px}}

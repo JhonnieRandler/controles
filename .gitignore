@@ -1,7 +1,6 @@
 # ------------------------------------------------------------
 # Controles — página de entrada pública (GitHub Pages).
-# Só a página vai para o repositório: index.html, app.css, controles.js,
-# README.md e .nojekyll. Nada de dados da obra aqui.
+# Página de entrada e arquivos comuns a todos os sites (firebase/, js/, css/). Nada de dados da obra aqui.
 # ------------------------------------------------------------
 
 # Documentos e dados da obra que alguém possa largar na pasta
@@ -13,6 +12,8 @@
 *.dwg
 *.dxf
 *.json
+!firebase.json
+!firebase/firestore.indexes.json
 backup*
 
 # Segredos e configuração local

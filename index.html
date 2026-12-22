@@ -24,8 +24,16 @@
 <meta name="twitter:image" content="https://jhonnierandler.github.io/controles/img/compartilhar.png">
 <!-- tema salvo aplicado já no carregamento (mesma chave dos controles de Dragagem e Estacas) -->
 <script>try { const t = localStorage.getItem("dragagem.tema"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
-<link rel="stylesheet" href="app.css?v=2026.12.23j">
-<script src="controles.js?v=2026.12.23j"></script>
+<script type="importmap">{"imports":{
+  "./firebase/firebase-init.js":"./firebase/firebase-init.js?v=2026.12.24a",
+  "./firebase/controles.js":"./firebase/controles.js?v=2026.12.24a",
+  "./firebase/conta.js":"./firebase/conta.js?v=2026.12.24a",
+  "./js/conta.js":"./js/conta.js?v=2026.12.24a",
+  "./js/sessao.js":"./js/sessao.js?v=2026.12.24a",
+  "./js/acessos.js":"./js/acessos.js?v=2026.12.24a"}}</script>
+<link rel="stylesheet" href="css/base.css?v=2026.12.24a">
+<link rel="stylesheet" href="app.css?v=2026.12.24a">
+<script src="controles.js?v=2026.12.24a"></script>
 <link rel="icon" type="image/svg+xml" href="img/logo.svg">
 </head>
 <!-- Página de entrada com o link de todos os controles. A lista fica em controles.js. -->
@@ -105,14 +113,16 @@
 </script>
 <script type="module">
   // login (o mesmo de todos os controles: mesmo endereço). Quem nunca entrou neste navegador não baixa o Firebase.
-  let ses = { email: null, papel: null };
-  let marcado = false; try { marcado = ["dragagem.conta", "otws.conta"].some((k) => localStorage.getItem(k)); } catch (e) {}
-  if (marcado) { try { ses = await (await import("./firebase/conta.js")).sessao(); } catch (e) { console.warn("Controles: sem login", e); } }
+  import { lerSessao } from "./js/sessao.js";
+  import { montar } from "./js/conta.js";
+  const ses = await lerSessao();
   window.SESSAO = ses;
   if (ses.gerencial) desenhar(true);
-  const V = "?v=2026.12.23j"; (await import("./js/conta.js" + V)).montar(ses, { comV: (u) => u + V });
+  montar(ses, { semAcesso: "só o que é público",
+    entrar: "Entre com a sua conta Google. O login é o mesmo em todos os controles e libera o que o seu acesso permite (o administrador cadastra o seu e-mail em Acessos, nesta página)." });
   // Acessos: botão para administradores; o link "Gerenciar acessos" dos controles abre direto (#acessos)
   if (ses.papel === "admin") {
+    import("./js/acessos.js").then((m) => m.montar(ses)).catch((e) => console.error(e));
     const bt = document.getElementById("btnAcessos"), tela = document.getElementById("telaAcessos");
     // a tela de acessos ocupa o lugar dos cartões; "← Controles" volta
     const mostrar = (sim) => { tela.hidden = !sim; document.querySelector("main").hidden = sim; document.getElementById("rodape").hidden = sim;

@@ -1,13 +1,16 @@
-/* Botão Entrar / conta no topo e a janela de login com o Google.
+/* Botão Entrar / conta no topo e a janela de login com o Google. Usado por todos os controles.
+   Login único: os controles da obra ficam no mesmo endereço (jhonnierandler.github.io), então a sessão do
+   Firebase é a mesma; a marca "dragagem.conta" avisa a outra página que há alguém logado neste navegador.
    O botão é o oficial do Google (accounts.google.com/gsi/client), baixado só quando alguém clica em
    Entrar; o módulo de login do Firebase (firebase/conta.js) só vem para quem clica ou já entrou antes
    neste navegador. Entrar e sair recarregam a página no modo certo. */
-const MARCA_CONTA = "dragagem.conta";                 // mesma chave em painel/iniciar.js
-const marcar = (sim) => { try { sim ? localStorage.setItem(MARCA_CONTA, "1") : localStorage.removeItem(MARCA_CONTA); } catch (e) {} };
+import { marcar } from "./sessao.js";
+
+const URL_ACESSOS = "https://jhonnierandler.github.io/controles/#acessos";   // os acessos ficam na página de controles
 const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 const fb = () => import("../firebase/conta.js");
 const NOME_PAPEL = { admin: "administrador", gestao: "gestão", campo: "produção", fiscal: "fiscal" };
-const PAPEL_LONGO = { admin: "Administrador (edita tudo e gerencia acessos)", gestao: "Gestão (vê tudo, inclusive a tendência e o planejamento, sem editar)", campo: "Produção (lança o que estiver marcado: estacas, armação e/ou concretagem)", fiscal: "Fiscal (vê o executado e as medidas, sem planejamento nem texto interno)" };
+const PAPEL_LONGO = { admin: "Administrador (edita tudo e gerencia acessos)", gestao: "Gestão (vê tudo, inclusive a tendência e o planejamento, sem editar)", campo: "Produção (lança o que estiver marcado: estacas, armação, concretagem e/ou pré-moldados)", fiscal: "Fiscal (vê o executado e as medidas, sem planejamento nem texto interno)" };
 const LEGADO = { editor: "admin", cronograma: "gestao", gerente: "gestao", producao: "campo" };   // pedidos antigos
 const longo = (p) => PAPEL_LONGO[LEGADO[p] || p] || p;
 const PEDIVEIS = ["campo", "gestao", "admin"];   // os perfis não são uma escada: o pedido troca o acesso atual
@@ -46,7 +49,11 @@ const carregarGsi = () => gsi || (gsi = new Promise((ok, erro) => {
   document.head.appendChild(s);
 }));
 
-export function montar(ses, { comV = (u) => u } = {}) {
+/** entrar: texto da janela de login; semAcesso: o que vê quem não tem perfil; verComo: { chave, perfis: [[valor, nome]] },
+    para o administrador ver a página como outro perfil (só em quem trata a chave do sessionStorage). */
+export function montar(ses, {
+  entrar = "Entre com a sua conta Google. O Painel é aberto a todos; o login libera o que o seu acesso permite (o administrador cadastra o seu e-mail em Acessos, na página de controles).",
+  semAcesso = "só o Painel", verComo: VC = null } = {}) {
   // acabamento: a logo volta ao topo; no celular o cabeçalho some ao rolar para baixo e volta ao rolar para cima
   const marca = document.querySelector("header .marca"), cab = marca?.closest("header");
   if (marca) {
@@ -59,8 +66,13 @@ export function montar(ses, { comV = (u) => u } = {}) {
   }
   const el = document.getElementById("conta");
   if (!el) return;
-  if (ses.papel === "admin") import(comV("./acessos.js")).then((m) => m.montar(ses)).catch((e) => console.error(e));
   document.body.insertAdjacentHTML("beforeend", HTML);
+  // administrador vendo como outro perfil: faixa no topo para lembrar e voltar
+  const verComo = (v) => { try { v ? sessionStorage.setItem(VC.chave, v) : sessionStorage.removeItem(VC.chave); } catch (e) {} location.reload(); };
+  if (ses.verComo) {
+    document.body.insertAdjacentHTML("afterbegin", `<div class="faixaVerComo">Você está vendo o app como <b>${esc(ses.verComo === "publico" ? "público (sem login)" : NOME_PAPEL[ses.verComo])}</b> <button type="button" class="btn sec sm" id="btnVoltarAdmin">Voltar a administrador</button></div>`);
+    document.getElementById("btnVoltarAdmin").onclick = () => verComo(null);
+  }
   const dlg = document.getElementById("dlgConta"), f = document.getElementById("fConta"), res = document.getElementById("contaRes");
   const btnOk = document.getElementById("btnContaOk"), gBotao = document.getElementById("gBotao"), elsNome = f.querySelectorAll('[data-c="nome"]');
   const elPed = document.getElementById("contaPedido");
@@ -68,7 +80,7 @@ export function montar(ses, { comV = (u) => u } = {}) {
 
   async function abrirEntrar() {
     document.getElementById("contaTit").textContent = "Entrar";
-    document.getElementById("contaSub").textContent = "Entre com a sua conta Google. O login é o mesmo em todos os controles e libera o que o seu acesso permite (o administrador cadastra o seu e-mail em Acessos, nesta página).";
+    document.getElementById("contaSub").textContent = entrar;
     mostrarNome(false); elPed.hidden = true; gBotao.hidden = false; res.textContent = "Carregando o botão do Google…";
     if (!dlg.open) dlg.showModal();
     try {
@@ -90,7 +102,13 @@ export function montar(ses, { comV = (u) => u } = {}) {
 
   function abrirPerfil() {
     document.getElementById("contaTit").textContent = "Sua conta";
-    document.getElementById("contaSub").innerHTML = `${esc(ses.email)}<br>Acesso atual: <b>${esc(ses.papel ? longo(ses.papel) : "só o que é público")}</b>`;
+    document.getElementById("contaSub").innerHTML = `${esc(ses.email)}<br>Acesso atual: <b>${esc(ses.papel ? longo(ses.papel) : semAcesso)}</b>`
+      + (ses.papel === "admin" && !document.getElementById("telaAcessos") ? `<br><a href="${URL_ACESSOS}" target="_blank" rel="noopener">Gerenciar acessos (página de controles)</a>` : "")
+      + (VC && (ses.papel === "admin" || ses.papelReal === "admin") ? `<label class="verComo">Ver o app como
+        <select id="selVerComo">${[["", "Administrador (você)"], ...VC.perfis]
+          .map(([v, n]) => `<option value="${v}"${(ses.verComo || "") === v ? " selected" : ""}>${n}</option>`).join("")}</select>
+        <span class="sub">Só nesta aba; nada muda nos acessos.</span></label>` : "");
+    document.getElementById("selVerComo")?.addEventListener("change", (ev) => verComo(ev.target.value));
     mostrarNome(!!ses.papel); gBotao.hidden = true; res.textContent = "";
     f.elements.nome.value = ses.nome || ses.nomeGoogle || "";
     desenharPedido();
@@ -100,6 +118,7 @@ export function montar(ses, { comV = (u) => u } = {}) {
   /* ---------- pedido de acesso ---------- */
   const fDt = (t) => (t && typeof t.toDate === "function" ? t.toDate().toLocaleDateString("pt-BR") : "");
   function desenharPedido() {
+    if (ses.papelReal) { elPed.hidden = true; return; }   // administrador vendo como outro perfil: sem pedido de acesso
     const acima = ses.papel === "admin" ? [] : PEDIVEIS.filter((k) => k !== ses.papel);
     const p = ses.pedido;
     if (!acima.length && p?.status !== "pendente") { elPed.hidden = true; return; }
@@ -128,7 +147,7 @@ export function montar(ses, { comV = (u) => u } = {}) {
       try {
         await (await fb()).solicitarAcesso(papel, document.getElementById("pedMotivo").value, nome);
         ses.pedido = { papel, status: "pendente" }; desenharPedido(); atualizarTopo();
-        res.innerHTML = `<span class="ok">Pedido enviado. Um administrador vai aceitar ou recusar; quando aceitar, recarregue o painel.</span>`;
+        res.innerHTML = `<span class="ok">Pedido enviado. Um administrador vai aceitar ou recusar; quando aceitar, recarregue a página.</span>`;
       } catch (err) { res.innerHTML = `<span class="erro">${esc(msgErro(err))}</span>`; b.disabled = false; b.textContent = "Enviar pedido"; }
     };
   }
@@ -157,7 +176,7 @@ export function montar(ses, { comV = (u) => u } = {}) {
   function atualizarTopo() {
     const pend = ses.pedido?.status === "pendente";
     const papel = ses.papel ? NOME_PAPEL[ses.papel] : pend ? "acesso pedido" : "pedir acesso";
-    el.innerHTML = `<button class="lnk contaEu" id="btnPerfil" title="${esc(ses.email)} — ${ses.papel ? "seu nome e pedido de mais acesso" : "pedir acesso ao Cronograma ou à edição"}">${foto}<span class="contaNome">${esc(ses.nome || ses.nomeGoogle || ses.email)}</span><b class="contaPapel${ses.papel ? "" : " pedir"}">${esc(papel)}</b></button>`
+    el.innerHTML = `<button class="lnk contaEu" id="btnPerfil" title="${esc(ses.email)} — ${ses.papel ? "seu nome e pedido de mais acesso" : "pedir acesso ao cronograma ou à edição"}">${foto}<span class="contaNome">${esc(ses.nome || ses.nomeGoogle || ses.email)}</span><b class="contaPapel${ses.papel ? "" : " pedir"}">${esc(papel)}</b></button>`
       + `<button class="btn" id="btnSair">Sair</button>`;
     document.getElementById("btnSair").onclick = sair;
     document.getElementById("btnPerfil").onclick = abrirPerfil;
