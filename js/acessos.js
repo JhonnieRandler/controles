@@ -110,7 +110,7 @@ export async function montar(ses) {
       bD.onclick = () => { inp.value = nome0; sel.value = papel0; ger.checked = ger0; pods.forEach((x) => (x.checked = pode0.split(",").includes(x.dataset.pode))); atualizar(); };
       bS.onclick = async () => {
         const papel = sel.value, nome = inp.value.trim();
-        if (papel === "campo" && !podeAtual()) { erro(`Marque o que ${esc(l.email)} pode lançar (estacas, armação e/ou concretagem).`); return; }
+        if (papel === "campo" && !podeAtual()) { erro(`Marque o que ${esc(l.email)} pode lançar (estacas, armação, concretagem e/ou pré-moldados).`); return; }
         if (papel === SEM && !confirm(`Remover o acesso de ${l.email}? A pessoa continua vendo o Painel, como qualquer visitante.`)) return;
         bS.disabled = true; bS.textContent = "Salvando…";
         try {
