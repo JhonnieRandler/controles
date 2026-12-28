@@ -26,6 +26,20 @@ export async function montar(ses) {
   if (leg) leg.innerHTML = Object.entries(C.PAPEIS).map(([k, n]) => { const [nome, resto] = n.split(" ("); return `<div class="perfil p-${k}"><b>${esc(nome)}</b><span>${esc((resto || "").replace(/\)$/, ""))}</span></div>`; }).join("");
   f.elements.papel.innerHTML = opcoes("campo");
   const fPode = document.getElementById("fPode"); fPode.innerHTML = caixas(); ligarCaixas(fPode, f.elements.papel);
+  // redesenhar não pode apagar o que está sendo mudado nas outras linhas: guarda as linhas mexidas e repõe depois
+  const campos = (tr) => [...tr.querySelectorAll("input,select")];
+  const marcarMexida = (tr) => ["input", "change"].forEach((ev) => tr.addEventListener(ev, () => (tr.dataset.mexida = "1")));
+  const redesenhar = (el, html) => {
+    const g = [...el.querySelectorAll("tr[data-mexida]")].map((tr) => ({ email: tr.dataset.email, foco: campos(tr).indexOf(document.activeElement), v: campos(tr).map((x) => (x.type === "checkbox" ? x.checked : x.value)) }));
+    el.innerHTML = html;
+    return () => g.forEach(({ email, foco, v }) => {
+      const tr = [...el.querySelectorAll("tr[data-email]")].find((x) => x.dataset.email === email); if (!tr) return;
+      campos(tr).forEach((x, i) => { if (x.type === "checkbox") x.checked = v[i]; else x.value = v[i]; });
+      tr.querySelector("[data-papel]").dispatchEvent(new Event("change", { bubbles: true }));
+      if (foco >= 0) campos(tr)[foco].focus();
+    });
+  };
+  const confirmaAdmin = (papel, email) => papel !== "admin" || confirm(`Dar acesso de ADMINISTRADOR a ${email}?\n\nA pessoa vai poder editar tudo, em todos os controles, e decidir quem tem acesso.`);
   const ok = (h) => (res.innerHTML = `<span class="ok">${h}</span>`), erro = (h) => (res.innerHTML = `<span class="erro">${h}</span>`);
 
   /* ---------- pedidos de acesso (ao vivo) ---------- */
@@ -42,7 +56,7 @@ export async function montar(ses) {
     if (!elPed) return;
     const pend = pedidos.filter((p) => p.status === "pendente").sort((a, b) => ms(a.em) - ms(b.em));
     const resp = pedidos.filter((p) => p.status !== "pendente").sort((a, b) => ms(b.respondido) - ms(a.respondido)).slice(0, 8);
-    elPed.innerHTML = (pend.length ? `<table class="ciclos pedidos"><thead><tr><th>Quem pede</th><th>Acesso pedido</th><th>Motivo</th><th>Pedido em</th><th>Liberar como</th><th title="O que o perfil Produção pode lançar">Lança</th><th></th></tr></thead><tbody>${pend.map((p) => `
+    const repor = redesenhar(elPed, (pend.length ? `<table class="ciclos pedidos"><thead><tr><th>Quem pede</th><th>Acesso pedido</th><th>Motivo</th><th>Pedido em</th><th>Liberar como</th><th title="O que o perfil Produção pode lançar">Lança</th><th></th></tr></thead><tbody>${pend.map((p) => `
       <tr data-email="${esc(p.email)}"><td><b>${esc(p.nome || "—")}</b><br><span class="sub">${esc(p.email)}</span></td>
         <td title="${esc(C.PAPEIS[p.papel] || "")}">${esc((C.PAPEIS[p.papel] || p.papel).split(" (")[0])}</td><td class="motivo">${esc(p.motivo || "—")}</td><td>${fData(p.em)}</td>
         <td><select data-papel>${opcoes(p.papel)}</select></td>
@@ -50,13 +64,15 @@ export async function montar(ses) {
         <td class="acoesLinha"><button class="btn primary" data-aceitar>Aceitar</button><button class="btn" data-recusar>Recusar</button></td></tr>`).join("")}</tbody></table>`
       : `<p class="sub">Nenhum pedido aguardando.</p>`)
       + (resp.length ? `<details class="respondidos"><summary>Respondidos recentemente (${resp.length})</summary><ul>${resp.map((p) =>
-        `<li><b>${esc(p.nome || p.email)}</b> — ${esc(C.PAPEIS[p.papel] || p.papel)}: <span class="${p.status === "aceita" ? "ok" : "erro"}">${p.status === "aceita" ? "aceito" : "recusado"}</span> por ${esc(p.por || "—")} em ${fData(p.respondido)}${p.resposta ? ` · “${esc(p.resposta)}”` : ""}</li>`).join("")}</ul></details>` : "");
+        `<li><b>${esc(p.nome || p.email)}</b> — ${esc(C.PAPEIS[p.papel] || p.papel)}: <span class="${p.status === "aceita" ? "ok" : "erro"}">${p.status === "aceita" ? "aceito" : "recusado"}</span> por ${esc(p.por || "—")} em ${fData(p.respondido)}${p.resposta ? ` · “${esc(p.resposta)}”` : ""}</li>`).join("")}</ul></details>` : ""));
     elPed.querySelectorAll("tr[data-email]").forEach((tr) => {
+      marcarMexida(tr);
       const p = pedidos.find((x) => x.email === tr.dataset.email), sel = tr.querySelector("[data-papel]");
       ligarCaixas(tr, sel);
       const responder = async (aceitar, botao) => {
         let resposta = null;
         const pode = marcadas(tr); if (aceitar && sel.value === "campo" && !pode.length) return faltaLanca(p.email);
+        if (aceitar && !confirmaAdmin(sel.value, p.email)) return;
         if (!aceitar) { resposta = prompt(`Recusar o pedido de ${p.email}?\nSe quiser, escreva o motivo (a pessoa vê):`, ""); if (resposta === null) return; }
         tr.querySelectorAll("button").forEach((b) => (b.disabled = true)); botao.textContent = aceitar ? "Aceitando…" : "Recusando…";
         try {
@@ -68,6 +84,7 @@ export async function montar(ses) {
       tr.querySelector("[data-aceitar]").onclick = (e) => responder(true, e.currentTarget);
       tr.querySelector("[data-recusar]").onclick = (e) => responder(false, e.currentTarget);
     });
+    repor();
   }
   C.ouvirPedidos((l) => { pedidos = l; desenharPedidos(); listar(); },
     (e) => { if (elPed) elPed.innerHTML = `<p class="erro">Não foi possível ler os pedidos: ${esc(e.message)} Confira se as regras novas do Firestore foram publicadas.</p>`; });
@@ -84,7 +101,7 @@ export async function montar(ses) {
     const ordem = { admin: 0, gestao: 1, campo: 2, fiscal: 3 };
     const lista = [...porEmail.values()].sort((a, b) => (ordem[a.acesso?.papel] ?? 5) - (ordem[b.acesso?.papel] ?? 5) || a.email.localeCompare(b.email));
     const nSem = lista.filter((l) => !l.acesso).length;
-    tab.innerHTML = (usuarios ? "" : `<p class="aviso">A lista de quem já entrou ainda não pôde ser lida (publique as regras novas do Firestore). Por enquanto aparecem só os e-mails com acesso.</p>`)
+    const repor = redesenhar(tab, (usuarios ? "" : `<p class="aviso">A lista de quem já entrou ainda não pôde ser lida (publique as regras novas do Firestore). Por enquanto aparecem só os e-mails com acesso.</p>`)
       + `<div class="contagem"><span><b>${lista.length}</b> e-mails</span>${Object.entries(C.PAPEIS).map(([k, n]) => { const q = lista.filter((l) => l.acesso?.papel === k).length;
           return q ? `<span class="pill p-${k}"><b>${q}</b> ${esc(n.split(" (")[0])}</span>` : ""; }).join("")}${nSem ? `<span class="pill"><b>${nSem}</b> só o Painel</span>` : ""}</div>`
       + `<table class="ciclos"><thead><tr><th>E-mail</th><th>Nome</th><th>Acesso</th><th title="Vê o Painel Gerencial">Gerencial</th><th title="O que o perfil Produção pode lançar">Lança</th><th>Último acesso</th><th>Acesso alterado por</th><th></th></tr></thead><tbody>${lista.map((l) => {
@@ -100,9 +117,10 @@ export async function montar(ses) {
         <td class="lanca" data-l="Lança">${caixas(a?.pode)}</td>
         <td data-l="Último acesso">${u ? fData(u.ultimo) : usuarios ? `<span class="sub">nunca entrou</span>` : "—"}</td>
         <td data-l="Alterado por">${a ? `${esc(a.por || "—")}<br><span class="sub">${fData(a.em)}</span>` : "—"}</td>
-        <td class="acoesLinha"><button class="btn primary" data-salvar hidden>Salvar</button><button class="btn" data-desfazer hidden>Desfazer</button></td></tr>`; }).join("")}</tbody></table>`;
+        <td class="acoesLinha"><button class="btn primary" data-salvar hidden>Salvar</button><button class="btn" data-desfazer hidden>Desfazer</button></td></tr>`; }).join("")}</tbody></table>`);
     // edição na própria linha: ao mudar nome ou acesso aparecem Salvar e Desfazer
     tab.querySelectorAll("tr[data-email]").forEach((tr) => {
+      marcarMexida(tr);
       const l = lista.find((x) => x.email === tr.dataset.email), a = l.acesso, inp = tr.querySelector("[data-nome]"), sel = tr.querySelector("[data-papel]"), ger = tr.querySelector("[data-ger]");
       const bS = tr.querySelector("[data-salvar]"), bD = tr.querySelector("[data-desfazer]");
       const papel0 = a?.papel || SEM, nome0 = a?.nome || "", ger0 = !!a?.gerencial, antigo = a && a.papelBruto !== a.papel;
@@ -116,25 +134,28 @@ export async function montar(ses) {
       atualizar();
       inp.oninput = atualizar; ger.onchange = atualizar; pods.forEach((x) => (x.onchange = atualizar)); sel.onchange = () => { if (sel.value !== SEM && !inp.value.trim() && l.usuario?.nome) inp.value = l.usuario.nome; atualizar(); };
       inp.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); if (mudou()) bS.click(); } if (e.key === "Escape") bD.click(); };
-      bD.onclick = () => { inp.value = nome0; sel.value = papel0; ger.checked = ger0; pods.forEach((x) => (x.checked = pode0.split(",").includes(x.dataset.pode))); atualizar(); };
+      bD.onclick = () => { inp.value = nome0; sel.value = papel0; ger.checked = ger0; pods.forEach((x) => (x.checked = pode0.split(",").includes(x.dataset.pode))); atualizar(); delete tr.dataset.mexida; };
       bS.onclick = async () => {
         const papel = sel.value, nome = inp.value.trim();
         if (papel === "campo" && !podeAtual()) return faltaLanca(l.email);
+        if (papel0 !== "admin" && !confirmaAdmin(papel, l.email)) return;
         if (papel === SEM && !confirm(`Remover o acesso de ${l.email}? A pessoa continua vendo o Painel, como qualquer visitante.`)) return;
         bS.disabled = true; bS.textContent = "Salvando…";
         try {
           if (papel === SEM) { await C.removerAcesso(l.email); ok(`Acesso de ${esc(l.email)} removido: agora vê só o Painel.`); }
           else { await C.salvarAcesso(l.email, papel, nome, ger.checked, podeAtual().split(",").filter(Boolean)); ok(`${esc(l.email)} salvo: ${esc(C.PAPEIS[papel])}${nome ? ` · ${esc(nome)}` : ""}.`); }
-          listar();
+          delete tr.dataset.mexida; listar();
         } catch (e) { erro(`Não salvo: ${esc(e.message)}`); bS.disabled = false; bS.textContent = "Salvar"; }
       };
     });
+    repor();
   }
 
   f.addEventListener("submit", async (e) => {
     e.preventDefault();
     const email = f.elements.email.value.trim().toLowerCase(), papel = f.elements.papel.value, nome = f.elements.nome.value.trim(), pode = marcadas(f);
     if (papel === "campo" && !pode.length) return faltaLanca(email);
+    if (!confirmaAdmin(papel, email)) return;
     try {
       await C.novoAcesso(email, papel, nome, pode);
       ok(`${esc(email)} cadastrado: ${esc(C.PAPEIS[papel])}.</span> Peça para a pessoa abrir o painel e clicar em <b>Entrar</b> com a conta Google deste e-mail.<span>`);

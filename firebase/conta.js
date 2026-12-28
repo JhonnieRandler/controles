@@ -61,11 +61,12 @@ const refPedido = (email) => doc(db, "solicitacoes", norm(email));
 /** Usuário já logado neste navegador (o Firebase guarda a sessão), ou null. */
 export const usuarioAtual = () => new Promise((ok) => { const fim = onAuthStateChanged(auth, (u) => { fim(); ok(u); }); });
 
-/** {papel, nome} do usuário logado (sem documento ou sem permissão = sem acesso). */
+/** {papel, nome} do usuário logado (sem documento ou sem permissão = sem acesso; erro = a leitura falhou, não se sabe). */
 async function acessoDe(u) {
+  let erro = null;
   try { const d = await getDoc(refAcesso(u.email)); if (d.exists()) { const a = d.data(); return { papel: normPapel(a.papel), gerencial: veGerencial(a), pode: podeDe(a), nome: a.nome || null }; } }
-  catch (e) { /* sem permissão de ler: trata como sem acesso */ }
-  return { papel: null, gerencial: false, pode: [], nome: null };
+  catch (e) { if (e.code !== "permission-denied") { erro = e; console.warn("Acesso:", e.code || e); } }
+  return { ...(erro ? { erro } : {}), papel: null, gerencial: false, pode: [], nome: null };
 }
 
 /** Pedido de acesso do próprio usuário (ou null). */

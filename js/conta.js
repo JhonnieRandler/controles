@@ -167,6 +167,13 @@ export function montar(ses, {
   };
 
   // ---------- topo da página ----------
+  if (ses.erro) {                                   // a leitura do acesso falhou: não é "sem acesso"
+    document.body.insertAdjacentHTML("afterbegin", `<div class="faixaVerComo" role="alert">Falha de conexão ao conferir o seu acesso: a página abriu como visitante. <button type="button" class="btn sec sm" id="btnTentar">Tentar de novo</button></div>`);
+    document.getElementById("btnTentar").onclick = () => location.reload();
+    el.innerHTML = ses.email ? `<button class="btn" id="btnSair">Sair</button>` : `<button class="btn" id="btnEntrar">Entrar</button>`;
+    el.firstChild.onclick = ses.email ? sair : abrirEntrar;
+    return;
+  }
   if (!ses.email) {
     el.innerHTML = `<button class="btn" id="btnEntrar">Entrar</button>`;
     document.getElementById("btnEntrar").onclick = abrirEntrar;
