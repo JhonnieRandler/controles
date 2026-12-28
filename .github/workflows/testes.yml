@@ -1,0 +1,50 @@
+# Roda os testes dos quatro controles, que usam os arquivos comuns daqui, a cada envio para o GitHub. Se algum falhar, o GitHub avisa por e-mail quem enviou.
+# Não impede a publicação do site: é um alerta.
+name: Testes
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      TZ: America/Bahia
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: controles
+      - uses: actions/checkout@v5
+        with:
+          repository: JhonnieRandler/controle-dragagem
+          path: dragagem
+      - uses: actions/checkout@v5
+        with:
+          repository: JhonnieRandler/controle-estacas
+          path: estacas
+      - uses: actions/checkout@v5
+        with:
+          repository: JhonnieRandler/controle-pre-moldados
+          path: premoldados
+      - uses: actions/checkout@v5
+        with:
+          repository: JhonnieRandler/painel-gerencial
+          path: painel-gerencial
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Rodar os testes
+        run: |
+          node dragagem/ferramentas/testar_banco.mjs
+          node dragagem/ferramentas/testar_batimetria.mjs
+          node dragagem/ferramentas/testar_ciclo.mjs
+          node dragagem/ferramentas/testar_quadrantes.mjs
+          node estacas/ferramentas/testar_avanco.mjs
+          node estacas/ferramentas/testar_gravacao.mjs
+          node premoldados/ferramentas/testar_saldo.mjs
+          node painel-gerencial/ferramentas/testar_leitores.mjs
+          node painel-gerencial/ferramentas/testar_publicacao.mjs
+          node painel-gerencial/ferramentas/testar_semanas.mjs
