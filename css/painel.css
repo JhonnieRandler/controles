@@ -136,3 +136,5 @@ body.pronto main{animation:skEntra .35s ease-out}
 .dlgConta .btn.primary{background:var(--brand);color:#fff}
 .vx-tab tr.click{cursor:pointer}
 .vx-tab tr.click:hover td{background:var(--soft)}
+/* celular: na ficha da estaca e da peça, as etapas vêm antes da vista 3D */
+@media (max-width:640px){#dlg-b:has(.vx-wrap){display:flex;flex-direction:column}#dlg-b:has(.vx-wrap)>*{flex:none;max-width:100%}#dlg-b .vx-wrap,#dlg-b .vx-wrap+.muted{order:1}}

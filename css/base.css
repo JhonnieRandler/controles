@@ -76,3 +76,5 @@ dialog[open]{animation:acDlg .2s ease-out}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 button.btn.ic svg{width:16px;height:16px;flex:none}
 @media (max-width:700px){header{padding:10px 14px;gap:8px}}
+/* toque: botões e campos com altura para o dedo */
+@media (pointer:coarse){button.btn,.seg button,.seg-group button,.tramos .tb,select,input:not([type=checkbox],[type=radio],[type=range]){min-height:40px}.chip.chip{padding:8px 10px}}
