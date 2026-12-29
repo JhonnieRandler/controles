@@ -17,6 +17,14 @@ main{padding:20px 20px 40px;max-width:1500px;margin:0 auto}main[hidden],footer[h
 .intro{color:var(--muted);margin:0 0 16px}
 .grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
 a.ctl{display:flex;gap:14px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;color:inherit;text-decoration:none;transition:border-color .15s,background .15s}
+/* cartão que chega depois do login: abre de cima para baixo, e o rodapé desce junto (--h = altura do cartão) */
+@media (prefers-reduced-motion:no-preference){
+  a.ctl.chega{align-self:start;min-height:var(--h);animation:ctlChega .45s cubic-bezier(.2,.7,.3,1) backwards}
+  #btnAcessos:not([hidden]){animation:acEntra .3s ease-out}
+}
+@keyframes ctlChega{from{opacity:0;margin-bottom:calc(-1*var(--h));clip-path:inset(0 0 100% 0 round 10px)}to{opacity:1;margin-bottom:0;clip-path:inset(0 0 0 0 round 10px)}}
+.sk-eu,.sk-sair{height:33px;border-radius:8px}.sk-eu{width:190px}.sk-sair{width:44px}
+@media (max-width:700px){.sk-eu,.sk-sair{height:40px}.sk-eu{width:40px}}
 a.ctl:hover{border-color:var(--brand);background:var(--hover)}
 a.ctl:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 .ico{flex:none;width:44px;height:44px;border-radius:10px;display:grid;place-items:center;font-weight:700;font-size:16px;color:#fff;background:var(--brand)}

@@ -25,15 +25,15 @@
 <!-- tema salvo aplicado já no carregamento (mesma chave dos controles de Dragagem e Estacas) -->
 <script>try { const t = localStorage.getItem("dragagem.tema"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
 <script type="importmap">{"imports":{
-  "./firebase/firebase-init.js":"./firebase/firebase-init.js?v=2026.12.28s",
-  "./firebase/controles.js":"./firebase/controles.js?v=2026.12.28s",
-  "./firebase/conta.js":"./firebase/conta.js?v=2026.12.28s",
-  "./js/conta.js":"./js/conta.js?v=2026.12.28s",
-  "./js/sessao.js":"./js/sessao.js?v=2026.12.28s",
-  "./js/acessos.js":"./js/acessos.js?v=2026.12.28s"}}</script>
-<link rel="stylesheet" href="css/base.css?v=2026.12.28s">
-<link rel="stylesheet" href="app.css?v=2026.12.28s">
-<script src="controles.js?v=2026.12.28s"></script>
+  "./firebase/firebase-init.js":"./firebase/firebase-init.js?v=2026.12.28t",
+  "./firebase/controles.js":"./firebase/controles.js?v=2026.12.28t",
+  "./firebase/conta.js":"./firebase/conta.js?v=2026.12.28t",
+  "./js/conta.js":"./js/conta.js?v=2026.12.28t",
+  "./js/sessao.js":"./js/sessao.js?v=2026.12.28t",
+  "./js/acessos.js":"./js/acessos.js?v=2026.12.28t"}}</script>
+<link rel="stylesheet" href="css/base.css?v=2026.12.28t">
+<link rel="stylesheet" href="app.css?v=2026.12.28t">
+<script src="controles.js?v=2026.12.28t"></script>
 <link rel="icon" type="image/svg+xml" href="img/logo.svg">
 </head>
 <!-- Página de entrada com o link de todos os controles. A lista fica em controles.js. -->
@@ -89,11 +89,9 @@
 <script>
   const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
   document.getElementById("logo-csd").outerHTML = svgLogo("csd", "logo topo");
-  // cartões restritos (papeis) só aparecem depois que o login confirma o papel (script abaixo)
-  function desenhar(gerencial) {
-  const L = (window.CONTROLES || []).filter(c => !c.gerencial || gerencial);
-  document.getElementById("lista").innerHTML = L.map(c => `
-    <a class="ctl" href="${esc(c.url)}">
+  const LISTA = window.CONTROLES || [], elLista = document.getElementById("lista");
+  const cartao = c => `
+    <a class="ctl${c.gerencial ? " ger" : ""}" href="${esc(c.url)}">
       ${c.logo && window.LOGOS?.[c.logo] ? svgLogo(c.logo, "ico logo")
         : `<span class="ico" aria-hidden="true"${c.cor ? ` style="background:${esc(c.cor)}"` : ""}>${esc(c.sigla || c.nome.replace(/^Controle de /i, "").slice(0, 2))}</span>`}
       <span>
@@ -101,13 +99,24 @@
         <p>${esc(c.descricao)}</p>
         <span class="url">${esc(c.url.replace(/^https?:\/\//, ""))}</span>
       </span>
-    </a>`).join("");
-  document.getElementById("rodape").textContent = `${L.length} controle${L.length === 1 ? "" : "s"}`;
+    </a>`;
+  const contar = () => { const n = elLista.children.length; document.getElementById("rodape").textContent = `${n} controle${n === 1 ? "" : "s"}`; };
+  /** Põe (com entrada suave) ou tira os cartões restritos depois da conferência do login, sem mexer nos outros. */
+  function trocarGerencial(sim) {
+    elLista.querySelectorAll(".ger").forEach(e => e.remove());
+    // shortcut: entram no fim da lista; se um restrito deixar de ser o último em controles.js, inserir na posição dele
+    if (sim) {
+      elLista.insertAdjacentHTML("beforeend", LISTA.filter(c => c.gerencial).map(cartao).join(""));
+      elLista.querySelectorAll(".ger").forEach(e => { e.style.setProperty("--h", e.offsetHeight + "px"); e.classList.add("chega"); e.onanimationend = () => e.classList.remove("chega"); });
+    }
+    contar();
   }
   // o cartão do Gerencial sai já na abertura para quem o tinha na última visita; o login confirma ou tira logo depois
   let comGer = false;
   try { comGer = localStorage.getItem("otws.conta") === "1" && localStorage.getItem("otws.gerencial") === "1" && !sessionStorage.getItem("otws.verComo"); } catch (e) {}
-  desenhar(comGer);
+  elLista.innerHTML = LISTA.filter(c => !c.gerencial || comGer).map(cartao).join(""); contar();
+  // quem já entrou neste navegador vê o lugar da conta reservado enquanto o login é conferido
+  try { if (localStorage.getItem("otws.conta") === "1") document.getElementById("conta").innerHTML = `<span class="sk sk-eu"></span><span class="sk sk-sair"></span>`; } catch (e) {}
   document.getElementById("btnTema").onclick = () => {
     const el = document.documentElement;
     const escuro = el.dataset.theme ? el.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
@@ -122,7 +131,7 @@
   const ses = await lerSessao();
   window.SESSAO = ses;
   if (!ses.erro) {                                    // sem conexão: fica como na última visita
-    if (!!ses.gerencial !== comGer) desenhar(ses.gerencial);
+    if (!!ses.gerencial !== comGer) trocarGerencial(ses.gerencial);
     if (ses.email && !ses.verComo) try { localStorage.setItem("otws.gerencial", ses.gerencial ? "1" : "0"); } catch (e) {}
   }
   montar(ses, { semAcesso: "só o que é público",
