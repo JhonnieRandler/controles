@@ -154,3 +154,24 @@ button.btn.ic svg{width:16px;height:16px;flex:none}
 @media (max-width:700px){header{padding:10px 14px;gap:8px}}
 /* toque: botões e campos com altura para o dedo */
 @media (pointer:coarse){button.btn,.seg button,.seg-group button,.tramos .tb,select,input:not([type=checkbox],[type=radio],[type=range]){min-height:40px}.chip.chip{padding:8px 10px}}
+
+/* PDF de uma tela (js/imprimir.js): a tela como está, montada na largura da folha, sem botões nem filtros */
+.imp-cab{display:none}
+html.imprimindo-tela .imp-raiz{width:1300px;max-width:none;margin:0;padding:0}
+html.imprimindo-tela .scroll{max-height:none !important;overflow:visible !important}
+/* colunas da tela larga, qualquer que seja a largura da janela ou da folha */
+html.imprimindo-tela .imp-raiz .two{grid-template-columns:minmax(0,3fr) minmax(0,2fr)!important}html.imprimindo-tela #mapaWrap{grid-template-columns:minmax(0,1fr) 300px!important}
+@media print{
+  html.imprimindo-tela body{background:#fff}
+  html.imprimindo-tela :is(header,.abas,#dica,.tip,.carregando,.toast,#alertas,.tab:not(.on),.imp-raiz :is(button,input,select,label,.acoes,.filters,.replay,.dica,.seg,.planta-ctl,.mapctl,.so-tela)),html.imprimindo-tela body>#rel{display:none !important}
+  html.imprimindo-tela .imp-cab{display:flex;gap:14px;align-items:baseline;border-bottom:2px solid #1e3a6e;padding-bottom:4px;margin-bottom:10px;font-size:13px}
+  html.imprimindo-tela .imp-cab b{font-size:16px;color:#14284d;flex:1}
+  html.imprimindo-tela .imp-raiz{zoom:calc(1047 / 1300);padding:0;max-width:none}
+  html.imprimindo-tela .card{box-shadow:none;break-inside:auto}
+  html.imprimindo-tela :is(.card.imp-inteiro,.graf,.kpis,tr,figure){break-inside:avoid}
+  html.imprimindo-tela thead{display:table-header-group}
+  html.imprimindo-tela :is(th,thead){position:static!important}
+  html.imprimindo-tela :is(th,td){padding-top:3px;padding-bottom:3px}
+  html.imprimindo-tela :is(h2,h3,.topo-card){break-after:avoid}
+  html.imprimindo-tela *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}

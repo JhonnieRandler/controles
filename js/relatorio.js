@@ -6,6 +6,26 @@ const biblioteca = () => window.html2canvas ? Promise.resolve() : new Promise((o
   const s = document.createElement("script"); s.src = LIB; s.onload = ok; s.onerror = () => { s.remove(); erro(new Error("sem a biblioteca de imagem")); }; document.head.append(s);
 });
 
+/** Pinta num canvas um elemento que já está na página. */
+async function pintar(c, op) {
+  // a biblioteca aplica a margem e a borda do SVG também por dentro do desenho, e a planta sai cortada:
+  // elas passam para uma caixa em volta, do mesmo tamanho
+  const caixas = [...c.querySelectorAll("svg")].map((s) => {
+    const r = s.getBoundingClientRect(), k = getComputedStyle(s);
+    return [s, `box-sizing:border-box;flex:none;overflow:hidden;width:${r.width}px;height:${r.height}px;margin:${k.margin};border:${k.border};border-radius:${k.borderRadius};background:${k.backgroundColor}`];
+  });
+  for (const [s, estilo] of caixas) {
+    const d = document.createElement("div"); d.style.cssText = estilo; s.replaceWith(d); d.append(s);
+    s.style.cssText = "display:block;width:100%;height:100%;margin:0;border:0;border-radius:0;background:none";
+  }
+  return html2canvas(c, { scale: 2, logging: false, ...op });
+}
+/** Pinta uma cópia solta (o clone de uma folha), que só fica na página enquanto é pintada. */
+export async function fotografar(c, op) {
+  await biblioteca(); c.removeAttribute("id"); c.style.cssText += ";position:fixed;left:0;top:0;margin:0;transform:none;z-index:-1;box-shadow:none"; document.body.append(c);
+  try { return await pintar(c, op); } finally { c.remove(); }
+}
+
 async function imagem(soBlocos) {
   await biblioteca();
   const folha = document.querySelector(".rel .rel-folha"), c = folha.cloneNode(true); c.removeAttribute("id");
@@ -23,17 +43,7 @@ async function imagem(soBlocos) {
       const topo = c.getBoundingClientRect().top;
       c.style.height = Math.ceil(Math.max(...[...c.querySelectorAll(".rf-card,.rf-seg")].map((e) => e.getBoundingClientRect().bottom)) - topo) + "px";
     }
-    // a biblioteca aplica a margem e a borda do SVG também por dentro do desenho, e a planta sai cortada:
-    // elas passam para uma caixa em volta, do mesmo tamanho
-    const caixas = [...c.querySelectorAll("svg")].map((s) => {
-      const r = s.getBoundingClientRect(), k = getComputedStyle(s);
-      return [s, `box-sizing:border-box;flex:none;overflow:hidden;width:${r.width}px;height:${r.height}px;margin:${k.margin};border:${k.border};border-radius:${k.borderRadius};background:${k.backgroundColor}`];
-    });
-    for (const [s, estilo] of caixas) {
-      const d = document.createElement("div"); d.style.cssText = estilo; s.replaceWith(d); d.append(s);
-      s.style.cssText = "display:block;width:100%;height:100%;margin:0;border:0;border-radius:0;background:none";
-    }
-    const tela = await html2canvas(c, { scale: 2, backgroundColor: soBlocos ? null : "#f5f7fa", logging: false });
+    const tela = await pintar(c, { backgroundColor: soBlocos ? null : "#f5f7fa" });
     return await new Promise((ok, erro) => tela.toBlob((b) => b ? ok(b) : erro(new Error("imagem vazia")), "image/png"));
   } finally { c.remove(); }
 }
