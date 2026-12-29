@@ -18,7 +18,7 @@ Dragagem, Estacas, Pré-moldados e Painel Gerencial carregam daqui (`../controle
 
 ## Dados pessoais (LGPD)
 
-`privacidade.html` é o aviso de privacidade de todos os sites (link no rodapé e na janela da conta). Mudou o que é guardado,
+`privacidade.html` é a Política de Privacidade de todos os sites (link no rodapé e na janela da conta). Mudou o que é guardado,
 quem vê ou um serviço externo? Atualize o texto e a data. A pessoa baixa e apaga o próprio cadastro na janela da conta;
 o administrador apaga o de quem saiu em Acessos. Não grave nome nem e-mail em documento de leitura pública.
 O teste é `node ferramentas/testar_conta.mjs`.

@@ -8,6 +8,18 @@ import { esquecer, marcar, PERFIS, verComo } from "./sessao.js";
 
 const URL_CONTROLES = new URL("../", import.meta.url).href;   // este arquivo mora em controles/js: um nível acima é a página de controles
 const URL_PRIV = URL_CONTROLES + "privacidade.html";
+const VERSAO = new URL(import.meta.url).searchParams.get("v") || "local";   // o ?v= do index.html de cada site
+const EMAIL_PROBLEMAS = "";   // vazio: "Relatar problema" leva ao contato da Política de Privacidade
+/** "Relatar problema" abre um e-mail já com o que ajuda a achar o erro; montado no clique, com a aba em que a pessoa está. */
+function ligarRelatar() {
+  const a = document.querySelector("[data-relatar]");
+  if (EMAIL_PROBLEMAS) a.addEventListener("click", () => {
+    const aba = document.querySelector(".abas button.on")?.textContent.trim();
+    const texto = ["O que aconteceu:", "", "", "O que você esperava:", "", "", "(Se puder, anexe um print da tela.)", "",
+      `Página: ${location.href}`, ...(aba ? [`Aba: ${aba}`] : []), `Versão: ${VERSAO}`, `Navegador: ${navigator.userAgent}`].join("\r\n");
+    a.href = `mailto:${EMAIL_PROBLEMAS}?subject=${encodeURIComponent(`Problema em ${document.title}`)}&body=${encodeURIComponent(texto)}`;
+  });
+}
 const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 const fb = () => import("../firebase/conta.js");
 const NOME_PAPEL = { admin: "administrador", gestao: "gestão", campo: "produção", fiscal: "fiscal" };
@@ -40,9 +52,9 @@ const HTML = `
     <div id="gBotao" class="gBotao"></div>
     <label data-c="nome">Seu nome <span class="ctNome"><input name="nome" maxlength="80" autocomplete="name"><button class="btn primary" id="btnContaOk" value="ok" hidden>Salvar</button></span></label>
     <div id="contaPedido" class="contaPedido" hidden></div>
-    <p id="contaAviso" class="sub ctAviso">Ao entrar, guardamos seu nome, e-mail, foto e a data do último acesso, só para controlar quem vê e edita. <a href="${URL_PRIV}">Aviso de privacidade</a></p>
+    <p id="contaAviso" class="sub ctAviso">Ao entrar, guardamos seu nome, e-mail, foto e a data do último acesso, só para controlar quem vê e edita. <a href="${URL_PRIV}">Política de Privacidade</a></p>
     <details id="contaPriv" class="contaPedido ctPriv" hidden><summary>Privacidade e meus dados</summary>
-      <p class="sub">Veja no <a href="${URL_PRIV}">aviso de privacidade</a> o que é guardado e por quê.</p>
+      <p class="sub">Veja na <a href="${URL_PRIV}">Política de Privacidade</a> o que é guardado e por quê.</p>
       <div class="acoes"><button type="button" class="btn" id="btnMeusDados">Baixar meus dados</button><button type="button" class="btn" id="btnExcluirConta">Excluir minha conta</button></div>
       <div id="excConfirma" hidden></div></details>
     <div class="resImp" id="contaRes" role="status"></div>
@@ -76,7 +88,8 @@ export function montar(ses, {
     let y0 = scrollY;
     addEventListener("scroll", () => { const y = scrollY; if (Math.abs(y - y0) < 6) return; cab.classList.toggle("esconde", y > y0 && y > cab.offsetHeight); y0 = y; }, { passive: true });
   }
-  if (!document.querySelector(".rodPriv")) document.body.insertAdjacentHTML("beforeend", `<footer class="rodPriv"><a href="${URL_PRIV}">Privacidade</a></footer>`);
+  if (!document.querySelector(".rodPriv")) document.body.insertAdjacentHTML("beforeend", `<footer class="rodPriv"><span>Consórcio Santa Dulce</span><span>Versão ${VERSAO}</span><a href="${URL_PRIV}#contato" data-relatar>Relatar problema</a><a href="${URL_PRIV}">Política de Privacidade</a></footer>`);   // em controles/index.html já vem escrito na página
+  ligarRelatar();
   const el = document.getElementById("conta");
   if (!el) return;
   document.body.insertAdjacentHTML("beforeend", HTML);
