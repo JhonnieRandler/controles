@@ -39,6 +39,9 @@
   --chip:#23282d;
 }
 *{box-sizing:border-box}
+:root{accent-color:var(--brand)}
+/* o iPhone aumenta a página ao tocar num campo com letra menor que 16 px; vale acima do tamanho que cada site define */
+@media (pointer:coarse){input:not([type=checkbox],[type=radio],[type=range],[type=file],.a-v),select,textarea{font-size:16px!important}}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "Segoe UI",system-ui,sans-serif}
 
 /* ---------- cabeçalho (igual ao Controle de Dragagem) ---------- */
@@ -108,6 +111,7 @@ header #conta .contaPapel.pedir{background:#f0b400;color:#1d2733;text-decoration
 /* a logo leva à página de controles (js/conta.js) */
 header .volta{display:flex;align-items:center;gap:4px;flex:none;border-radius:10px;color:var(--muted);text-decoration:none}
 header .volta>svg:first-child{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s ease}
+@media (pointer:coarse){header .volta{min-height:44px}header .volta>svg:first-child{width:22px}}
 @media (hover:hover){header .volta:hover{color:var(--brand)}header .volta:hover>svg:first-child{transform:translateX(-3px)}}header .volta:focus-visible{outline:2px solid var(--brand);outline-offset:3px}
 
 /* ---------- acabamento (igual nos três controles): transições, rolagem, cabeçalho no celular ---------- */

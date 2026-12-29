@@ -1,7 +1,15 @@
-/* Zoom e arrasto das plantas de Estacas e Pré-moldados: roda do mouse, arrastar com um dedo/mouse e pinça com dois dedos.
+/* Zoom e arrasto das plantas de Estacas e Pré-moldados: roda e arrasto do mouse; no toque, um dedo rola a página e dois
+   aproximam e movem a planta (a Dragagem segue a mesma regra em painel/app.js).
    est: {get(): viewBox atual, set(vb), base(): viewBox enquadrado, aplica(), alvo: seletor do que se clica, abrir(id),
    bloco(id, elemento): opcional, toque num bloco das raiz} */
+/** No celular, a altura da planta segue o recorte (a laje inteira é larga e baixa: num quadro alto sobrava metade em branco). */
+export function alturaPlanta(svg, r){
+  svg.style.height = matchMedia("(max-width:700px)").matches ? `${Math.round(Math.min(Math.max(svg.clientWidth*r.h/r.w, 240), Math.max(340, innerHeight*.48)))}px` : "";
+}
+/** Com dois dedos o navegador não rola nem aumenta a página: o gesto é da planta. */
+export const segurarPinca = svg => ["touchstart", "touchmove"].forEach(t => svg.addEventListener(t, ev=>{ if (ev.touches.length > 1 && ev.cancelable) ev.preventDefault(); }, {passive:false}));
 export function ligarGestos(svg, est){
+  segurarPinca(svg);
   const ponto = (cx, cy, v) => { const r = svg.getBoundingClientRect(), k = Math.max(v.w/r.width, v.h/r.height);
     const ox = (r.width - v.w/k)/2, oy = (r.height - v.h/k)/2;
     return {x: v.x + (cx - r.left - ox)*k, y: v.y + (cy - r.top - oy)*k, k, ox, oy, r}; };
@@ -39,6 +47,7 @@ export function ligarGestos(svg, est){
     }
     if (!arr) return; const dx = ev.clientX - arr.x, dy = ev.clientY - arr.y;
     if (!arr.moveu && Math.hypot(dx, dy) < (ev.pointerType==="mouse" ? 4 : 8)) return;
+    if (ev.pointerType==="touch"){ arr.moveu = true; return; }      // um dedo só rola a página
     if (!arr.moveu){ arr.moveu = true; try { svg.setPointerCapture(ev.pointerId); } catch(e){} svg.classList.add("arrastando"); }
     est.set({...arr.vb, x: arr.vb.x - dx*arr.k, y: arr.vb.y - dy*arr.k}); est.aplica();
   });
