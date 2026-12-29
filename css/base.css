@@ -41,7 +41,9 @@
 *{box-sizing:border-box}
 :root{accent-color:var(--brand)}
 /* o iPhone aumenta a página ao tocar num campo com letra menor que 16 px; vale acima do tamanho que cada site define */
-@media (pointer:coarse){input:not([type=checkbox],[type=radio],[type=range],[type=file],.a-v),select,textarea{font-size:16px!important}}
+@media (pointer:coarse){input:not([type=checkbox],[type=radio],[type=range],[type=file],.a-v),select,textarea{font-size:16px!important}
+  input:is([type=checkbox],[type=radio])[type]{width:20px;height:20px;flex:none}
+  :where(label:has(>input:is([type=checkbox],[type=radio]))){display:inline-flex;align-items:center;gap:6px;min-height:40px}}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "Segoe UI",system-ui,sans-serif}
 
 /* ---------- cabeçalho (igual ao Controle de Dragagem) ---------- */
