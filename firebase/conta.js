@@ -22,6 +22,7 @@ import { app, db } from "./firebase-init.js";
 import { definirAutor } from "./controles.js";
 import {
   getAuth, onAuthStateChanged, signInWithCredential, GoogleAuthProvider, signOut,
+  reauthenticateWithCredential, deleteUser,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import {
   doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, collection, serverTimestamp, writeBatch, onSnapshot,
@@ -114,6 +115,27 @@ export async function solicitarAcesso(papel, motivo, nome) {
     nome: String(nome || "").trim().slice(0, 80) || null, em: serverTimestamp(), status: "pendente" });
 }
 export const cancelarPedido = () => deleteDoc(refPedido(auth.currentUser?.email));
+
+/* ---------- direitos da pessoa sobre os próprios dados (LGPD, art. 18) ---------- */
+const refsDe = (email) => ({ usuario: refUsuario(email), acesso: refAcesso(email), pedido: refPedido(email) });
+/** Cadastro completo de quem está logado, para baixar. */
+export async function meusDados() {
+  const u = auth.currentUser, r = Object.entries(refsDe(u.email));
+  const docs = await Promise.all(r.map(([, x]) => getDoc(x)));
+  return { conta: { uid: u.uid, email: u.email, nome: u.displayName, foto: u.photoURL, criada: u.metadata.creationTime, ultimoLogin: u.metadata.lastSignInTime },
+    ...Object.fromEntries(r.map(([k], i) => [k, docs[i].exists() ? docs[i].data() : null])) };
+}
+/** Apaga os documentos do cadastro de um e-mail (o próprio, ou qualquer um para o administrador). O histórico fica. */
+export async function apagarCadastro(email) {
+  const b = writeBatch(db); Object.values(refsDe(email)).forEach((x) => b.delete(x)); await b.commit();
+}
+/** Exclui a própria conta. O Google confirma de novo quem é (idToken); o login sai por último, senão não haveria permissão para o resto. */
+export async function excluirMinhaConta(idToken) {
+  const u = auth.currentUser;
+  await reauthenticateWithCredential(u, GoogleAuthProvider.credential(idToken));
+  await apagarCadastro(u.email);
+  await deleteUser(u);
+}
 
 /* ---------- gestão de acessos (só admin; as regras recusam os demais) ---------- */
 export async function listarUsuarios() {

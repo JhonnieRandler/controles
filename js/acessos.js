@@ -117,7 +117,7 @@ export async function montar(ses) {
         <td class="lanca" data-l="Lança">${caixas(a?.pode)}</td>
         <td data-l="Último acesso">${u ? fData(u.ultimo) : usuarios ? `<span class="sub">nunca entrou</span>` : "—"}</td>
         <td data-l="Alterado por">${a ? `${esc(a.por || "—")}<br><span class="sub">${fData(a.em)}</span>` : "—"}</td>
-        <td class="acoesLinha"><button class="btn primary" data-salvar hidden>Salvar</button><button class="btn" data-desfazer hidden>Desfazer</button></td></tr>`; }).join("")}</tbody></table>`);
+        <td class="acoesLinha"><button class="btn primary" data-salvar hidden>Salvar</button><button class="btn" data-desfazer hidden>Desfazer</button>${a || eu ? "" : `<button class="btn" data-apagar title="Apaga nome, e-mail, foto e pedido desta pessoa">Apagar dados</button>`}</td></tr>`; }).join("")}</tbody></table>`);
     // edição na própria linha: ao mudar nome ou acesso aparecem Salvar e Desfazer
     tab.querySelectorAll("tr[data-email]").forEach((tr) => {
       marcarMexida(tr);
@@ -135,6 +135,13 @@ export async function montar(ses) {
       inp.oninput = atualizar; ger.onchange = atualizar; pods.forEach((x) => (x.onchange = atualizar)); sel.onchange = () => { if (sel.value !== SEM && !inp.value.trim() && l.usuario?.nome) inp.value = l.usuario.nome; atualizar(); };
       inp.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); if (mudou()) bS.click(); } if (e.key === "Escape") bD.click(); };
       bD.onclick = () => { inp.value = nome0; sel.value = papel0; ger.checked = ger0; pods.forEach((x) => (x.checked = pode0.split(",").includes(x.dataset.pode))); atualizar(); delete tr.dataset.mexida; };
+      const bA = tr.querySelector("[data-apagar]");
+      if (bA) bA.onclick = async () => {
+        if (!confirm(`Apagar nome, foto, último acesso e pedido de ${l.email}?\n\nNão dá para desfazer. Se a pessoa entrar de novo, volta para a lista.`)) return;
+        bA.disabled = true;
+        try { await C.apagarCadastro(l.email); ok(`Dados de ${esc(l.email)} apagados.`); listar(); }
+        catch (e) { erro(`Não apagado: ${esc(e.message)}`); bA.disabled = false; }
+      };
       bS.onclick = async () => {
         const papel = sel.value, nome = inp.value.trim();
         if (papel === "campo" && !podeAtual()) return faltaLanca(l.email);

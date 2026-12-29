@@ -101,6 +101,8 @@ header #conta .contaPapel.pedir{background:#f0b400;color:#1d2733;text-decoration
 #dlgConta .contaPapel::before{content:none}
 #dlgConta .contaPedido summary{font-size:14px;font-weight:600;cursor:pointer;min-height:28px}#dlgConta .contaPedido details[open] summary{margin-bottom:8px}
 .ctNome{display:flex;gap:8px}.ctNome input{flex:1;min-width:0}#dlgConta .ctNome .btn[hidden]{display:none}
+.ctAviso{margin:12px 0 0;text-align:center}.ctAviso[hidden]{display:none}.ctAviso a,.ctPriv a,.rodPriv a{color:var(--brand)}#dlgConta .ctPriv .acoes{display:flex;flex-wrap:wrap;gap:8px}
+.rodPriv{max-width:none;margin:0;padding:4px 20px 20px;text-align:center;font-size:12px}@media print{.rodPriv{display:none}}
 #dlgConta .ctSair{justify-content:center;margin-top:16px;border:1px solid var(--line);border-radius:12px}#dlgConta .ctSair span{flex:none}#dlgConta .ctSair svg{width:20px;stroke:currentColor}
 
 /* a logo leva à página de controles (js/conta.js) */

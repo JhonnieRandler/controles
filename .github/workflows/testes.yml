@@ -38,6 +38,7 @@ jobs:
           node-version: 24
       - name: Rodar os testes
         run: |
+          node controles/ferramentas/testar_conta.mjs
           node dragagem/ferramentas/testar_banco.mjs
           node dragagem/ferramentas/testar_batimetria.mjs
           node dragagem/ferramentas/testar_ciclo.mjs

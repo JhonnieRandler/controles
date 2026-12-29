@@ -5,6 +5,12 @@ const MARCAS = ["dragagem.conta", "otws.conta"];
 export const jaEntrou = () => { try { return MARCAS.some((k) => localStorage.getItem(k) === "1"); } catch (e) { return false; } };
 export const marcar = (sim) => { try { MARCAS.forEach((k) => (sim ? localStorage.setItem(k, "1") : localStorage.removeItem(k))); } catch (e) {} };
 
+// o Google Analytics foi desligado (LGPD): apaga os cookies que ele deixou em quem já visitou os sites
+for (const c of document.cookie.split("; ")) { const n = c.split("=")[0];
+  if (/^_ga(_|$)/.test(n)) for (const d of ["", `;domain=${location.hostname}`]) document.cookie = `${n}=;max-age=0;path=/${d}`; }
+/** Esquece neste aparelho as marcas que levam o e-mail da pessoa. */
+export const esquecer = (email) => { try { Object.keys(localStorage).filter((k) => k.includes(email)).forEach((k) => localStorage.removeItem(k)); } catch (e) {} };
+
 /** Perfis que o administrador pode simular ("Ver como", na janela da conta). Vale em todos os controles, só nesta aba do
     navegador: o que aparece, o que é lido e os botões de gravar seguem o perfil escolhido. */
 const VER_COMO = "otws.verComo";

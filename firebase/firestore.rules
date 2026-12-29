@@ -19,7 +19,7 @@ rules_version = '2';
 //   papel "gestao" ............. + lê cronograma, planos e texto interno (não o histórico), sem gravar nada
 //   papel "admin" .............. + grava tudo e gerencia a lista de acessos (coleção acessos)
 //   marcação "gerencial" ....... lê o painel gerencial (coleção gerencial); o admin sempre lê
-//   quem entrou ............... grava o próprio registro (usuarios) e pode pedir acesso (solicitacoes)
+//   quem entrou ............... grava o próprio registro (usuarios) e pode pedir acesso (solicitacoes); pode apagar os próprios dados
 // Histórico (controles/{controle}/historico): só o administrador lê; quem grava acrescenta uma linha com o próprio e-mail; ninguém altera
 // nem apaga. O admin pode acrescentar linhas de migração (migracao: true) em nome de outra pessoa.
 // Nomes antigos ainda aceitos até todos os acessos serem regravados: editor = admin; cronograma e gerente = gestao
@@ -95,7 +95,8 @@ service cloud.firestore {
         && request.resource.data.por == meuEmail()
         && (request.resource.data.nome == null
             || (request.resource.data.nome is string && request.resource.data.nome.size() <= 80));
-      allow delete: if ehAdmin() && email != meuEmail();
+      // o administrador tira o acesso dos outros; quem não é administrador pode tirar o próprio (excluir a conta)
+      allow delete: if (ehAdmin() && email != meuEmail()) || (logado() && email == meuEmail() && !ehAdmin());
     }
 
     // ---------- quem já entrou (cada um grava o próprio registro ao abrir o painel) ----------
@@ -109,7 +110,7 @@ service cloud.firestore {
             || (request.resource.data.nome is string && request.resource.data.nome.size() <= 120))
         && (request.resource.data.foto == null
             || (request.resource.data.foto is string && request.resource.data.foto.size() <= 500));
-      allow delete: if ehAdmin();
+      allow delete: if ehAdmin() || (logado() && email == meuEmail());   // cada um pode apagar o próprio registro
     }
 
     // ---------- pedidos de acesso: o usuário pede, o administrador aceita ou recusa ----------

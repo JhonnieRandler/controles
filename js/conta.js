@@ -4,9 +4,10 @@
    O botão é o oficial do Google (accounts.google.com/gsi/client), baixado só quando alguém clica em
    Entrar; o módulo de login do Firebase (firebase/conta.js) só vem para quem clica ou já entrou antes
    neste navegador. Entrar e sair recarregam a página no modo certo. */
-import { marcar, PERFIS, verComo } from "./sessao.js";
+import { esquecer, marcar, PERFIS, verComo } from "./sessao.js";
 
 const URL_CONTROLES = new URL("../", import.meta.url).href;   // este arquivo mora em controles/js: um nível acima é a página de controles
+const URL_PRIV = URL_CONTROLES + "privacidade.html";
 const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 const fb = () => import("../firebase/conta.js");
 const NOME_PAPEL = { admin: "administrador", gestao: "gestão", campo: "produção", fiscal: "fiscal" };
@@ -26,6 +27,7 @@ const ERROS = {
   "auth/invalid-credential": "O Google não confirmou o login. Tente de novo.",
   "auth/user-disabled": "Esta conta foi desativada no Firebase.",
   "auth/too-many-requests": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+  "auth/user-mismatch": "Esta não é a conta que está aberta aqui. Escolha a mesma conta Google.",
   "permission-denied": "Sem permissão para esta alteração.",
 };
 const msgErro = (e) => ERROS[e?.code] || e?.message || String(e);
@@ -38,6 +40,11 @@ const HTML = `
     <div id="gBotao" class="gBotao"></div>
     <label data-c="nome">Seu nome <span class="ctNome"><input name="nome" maxlength="80" autocomplete="name"><button class="btn primary" id="btnContaOk" value="ok" hidden>Salvar</button></span></label>
     <div id="contaPedido" class="contaPedido" hidden></div>
+    <p id="contaAviso" class="sub ctAviso">Ao entrar, guardamos seu nome, e-mail, foto e a data do último acesso, só para controlar quem vê e edita. <a href="${URL_PRIV}">Aviso de privacidade</a></p>
+    <details id="contaPriv" class="contaPedido ctPriv" hidden><summary>Privacidade e meus dados</summary>
+      <p class="sub">Veja no <a href="${URL_PRIV}">aviso de privacidade</a> o que é guardado e por quê.</p>
+      <div class="acoes"><button type="button" class="btn" id="btnMeusDados">Baixar meus dados</button><button type="button" class="btn" id="btnExcluirConta">Excluir minha conta</button></div>
+      <div id="excConfirma" hidden></div></details>
     <div class="resImp" id="contaRes" role="status"></div>
     <button type="button" class="ctLin ctSair" id="contaSair" hidden>${icone(IC.sair)}<span>Sair da conta</span></button>
   </form>
@@ -69,6 +76,7 @@ export function montar(ses, {
     let y0 = scrollY;
     addEventListener("scroll", () => { const y = scrollY; if (Math.abs(y - y0) < 6) return; cab.classList.toggle("esconde", y > y0 && y > cab.offsetHeight); y0 = y; }, { passive: true });
   }
+  document.body.insertAdjacentHTML("beforeend", `<footer class="rodPriv"><a href="${URL_PRIV}">Privacidade</a></footer>`);
   const el = document.getElementById("conta");
   if (!el) return;
   document.body.insertAdjacentHTML("beforeend", HTML);
@@ -85,32 +93,54 @@ export function montar(ses, {
   const elSair = document.getElementById("contaSair");
   f.elements.nome.addEventListener("input", (ev) => (btnOk.hidden = ev.target.value.trim() === ev.target.defaultValue));   // só aparece se o nome mudou
 
-  async function abrirEntrar() {
-    dlg.classList.remove("perfil"); elSair.hidden = true;
-    document.getElementById("contaTit").textContent = "Entrar";
-    document.getElementById("contaSub").textContent = entrar;
-    mostrarNome(false); elPed.hidden = true; gBotao.hidden = false; res.textContent = "Carregando o botão do Google…";
-    if (!dlg.open) dlg.showModal();
+  /** Botão do Google em alvo; aoConfirmar(C, idToken) roda depois que a pessoa escolhe a conta. */
+  async function botaoGoogle(alvo, aoConfirmar) {
+    res.textContent = "Carregando o botão do Google…";
     try {
       const [id, C] = await Promise.all([carregarGsi(), fb()]);
       id.initialize({
         client_id: C.GOOGLE_CLIENT_ID, ux_mode: "popup", auto_select: false, cancel_on_tap_outside: true, itp_support: true,
-        callback: async (r) => {
-          res.textContent = "Entrando…";
-          try { await C.entrarComGoogle(r.credential); marcar(true); location.reload(); }
-          catch (err) { res.innerHTML = `<span class="erro">${esc(msgErro(err))}</span>`; }
-        },
+        callback: async (r) => { try { await aoConfirmar(C, r.credential); } catch (err) { res.innerHTML = `<span class="erro">${esc(msgErro(err))}</span>`; } },
       });
-      gBotao.innerHTML = "";
+      alvo.innerHTML = "";
       const escuro = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
-      id.renderButton(gBotao, { type: "standard", theme: escuro ? "filled_black" : "outline", size: "large", text: "signin_with", shape: "pill", locale: "pt-BR", width: 280 });
+      id.renderButton(alvo, { type: "standard", theme: escuro ? "filled_black" : "outline", size: "large", text: "signin_with", shape: "pill", locale: "pt-BR", width: 280 });
       res.textContent = "";
     } catch (err) { res.innerHTML = `<span class="erro">${esc(msgErro(err))}</span>`; }
   }
 
+  const elPriv = document.getElementById("contaPriv"), elAviso = document.getElementById("contaAviso"), elExc = document.getElementById("excConfirma");
+  document.getElementById("btnMeusDados").onclick = async () => {
+    try {
+      const d = await (await fb()).meusDados(), txt = JSON.stringify(d, (k, v) => (v && typeof v.seconds === "number" ? new Date(v.seconds * 1000).toISOString() : v), 2);
+      const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([txt], { type: "application/json" })), download: "meus-dados-controles.json" });
+      a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1e4);
+      res.innerHTML = `<span class="ok">Arquivo baixado.</span>`;
+    } catch (err) { res.innerHTML = `<span class="erro">${esc(msgErro(err))}</span>`; }
+  };
+  document.getElementById("btnExcluirConta").onclick = () => {
+    elExc.hidden = false;
+    if ((ses.papelReal || ses.papel) === "admin") { elExc.innerHTML = `<p class="sub">Você é administrador. Peça a outro administrador para mudar o seu acesso antes de excluir a conta.</p>`; return; }
+    elExc.innerHTML = `<p class="sub">Seu nome, e-mail, foto, acesso e pedidos serão apagados, e isso não pode ser desfeito. O histórico do que você lançou continua, só para o administrador. Para confirmar, escolha a sua conta:</p><div class="gBotao"></div>`;
+    botaoGoogle(elExc.lastChild, async (C, token) => {
+      res.textContent = "Excluindo…";
+      await C.excluirMinhaConta(token);
+      esquecer(ses.email); marcar(false); location.reload();
+    });
+  };
+
+  async function abrirEntrar() {
+    dlg.classList.remove("perfil"); elSair.hidden = true; elPriv.hidden = true; elAviso.hidden = false;
+    document.getElementById("contaTit").textContent = "Entrar";
+    document.getElementById("contaSub").textContent = entrar;
+    mostrarNome(false); elPed.hidden = true; gBotao.hidden = false;
+    if (!dlg.open) dlg.showModal();
+    await botaoGoogle(gBotao, async (C, token) => { res.textContent = "Entrando…"; await C.entrarComGoogle(token); marcar(true); location.reload(); });
+  }
+
   function abrirPerfil() {
     const nome = ses.nome || ses.nomeGoogle || ses.email, real = ses.papelReal || ses.papel;
-    dlg.classList.add("perfil"); elSair.hidden = false; elSair.onclick = sair;
+    dlg.classList.add("perfil"); elSair.hidden = false; elSair.onclick = sair; elPriv.hidden = false; elPriv.open = false; elExc.hidden = true; elAviso.hidden = true;
     document.getElementById("contaTit").textContent = "Sua conta";
     document.getElementById("contaSub").innerHTML = `<div class="ctEu">${ses.foto ? `<img src="${esc(ses.foto)}" alt="" referrerpolicy="no-referrer">` : `<span class="ctIni" aria-hidden="true">${esc(nome[0].toUpperCase())}</span>`}
         <div><b class="ctQuem">${esc(nome)}</b><span class="ctMail">${esc(ses.email)}</span></div></div>
@@ -176,7 +206,7 @@ export function montar(ses, {
 
   const sair = async () => {
     try { window.google?.accounts?.id?.disableAutoSelect(); await (await fb()).sair(); }
-    finally { marcar(false); location.reload(); }
+    finally { esquecer(ses.email); marcar(false); location.reload(); }
   };
 
   // ---------- topo da página ----------

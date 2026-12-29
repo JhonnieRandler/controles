@@ -14,7 +14,6 @@ export const firebaseConfig = {
   storageBucket: "otws-csd.firebasestorage.app",
   messagingSenderId: "1052837386070",
   appId: "1:1052837386070:web:ff732925661b9800b968f7",
-  measurementId: "G-B8ZYVGVMD1",
 };
 
 export const app = getApps()[0] || initializeApp(firebaseConfig);
@@ -25,9 +24,5 @@ export const db = (() => {
   catch (e) { return getFirestore(app); }      // já inicializado por outro módulo
 })();
 
-// Analytics (como no script do console): só fora do localhost e se o navegador suportar.
-export async function ligarAnalytics() {
-  if (/^(localhost|127\.|\[::1\])/.test(location.hostname)) return null;
-  const m = await import(`https://www.gstatic.com/firebasejs/${VERSAO_SDK}/firebase-analytics.js`);
-  return (await m.isSupported()) ? m.getAnalytics(app) : null;
-}
+// Sem Google Analytics (LGPD). shortcut: função vazia só para páginas antigas ainda em cache; apagar depois de 2027-01.
+export const ligarAnalytics = async () => null;
