@@ -109,6 +109,8 @@ export function montar(ses, {
           .map(([v, n]) => `<option value="${v}"${(ses.verComo || "") === v ? " selected" : ""}>${n}</option>`).join("")}</select>
         <span class="sub">Só nesta aba; nada muda nos acessos.</span></label>` : "");
     document.getElementById("selVerComo")?.addEventListener("change", (ev) => verComo(ev.target.value));
+    document.getElementById("contaSub").insertAdjacentHTML("beforeend", `<br><button type="button" class="btn" id="contaSair" style="margin-top:8px">Sair da conta</button>`);
+    document.getElementById("contaSair").onclick = sair;   // no celular o botão Sair do topo não aparece
     mostrarNome(!!ses.papel); gBotao.hidden = true; res.textContent = "";
     f.elements.nome.value = ses.nome || ses.nomeGoogle || "";
     desenharPedido();

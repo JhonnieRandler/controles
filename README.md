@@ -10,8 +10,8 @@ Dragagem, Estacas, Pré-moldados e Painel Gerencial carregam daqui (`../controle
 | Pasta | O quê |
 |---|---|
 | `firebase/` | configuração e funções do Firebase, login, **regras** (`firestore.rules`) e índices (`firestore.indexes.json`) |
-| `js/` | janela de login, sessão, tela de acessos, uso pelo teclado, leitor de Excel (SheetJS 0.20.3) |
-| `css/` | `base.css` (cores e peças de todos) e `painel.css` (Estacas, Pré-moldados e Painel Gerencial) |
+| `js/` | janela de login, sessão, tela de acessos, uso pelo teclado, uso no celular (`celular.js`: abas embaixo, filtros, cartões, rolagem), leitor de Excel (SheetJS 0.20.3) |
+| `css/` | `base.css` (cores e peças de todos) e `painel.css` (Estacas, Pré-moldados e Painel Gerencial) e `celular.css` (carregado por último nos quatro controles) |
 
 **Ao mudar um deles:** publique este repositório **primeiro**, espere o site atualizar e só então troque a versão (`?v=...`) no
 `index.html` dos outros. Um erro aqui afeta todos os sites. Os outros sites não funcionam sem este publicado.
