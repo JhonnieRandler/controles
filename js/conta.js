@@ -6,13 +6,17 @@
    neste navegador. Entrar e sair recarregam a página no modo certo. */
 import { marcar } from "./sessao.js";
 
-const URL_ACESSOS = "https://jhonnierandler.github.io/controles/#acessos";   // os acessos ficam na página de controles
+const URL_CONTROLES = new URL("../", import.meta.url).href;   // este arquivo mora em controles/js: um nível acima é a página de controles
 const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 const fb = () => import("../firebase/conta.js");
 const NOME_PAPEL = { admin: "administrador", gestao: "gestão", campo: "produção", fiscal: "fiscal" };
 const PAPEL_LONGO = { admin: "Administrador (edita tudo e gerencia acessos)", gestao: "Gestão (vê tudo, inclusive a tendência e o planejamento, sem editar)", campo: "Produção (lança o que estiver marcado: estacas, armação, concretagem e/ou pré-moldados)", fiscal: "Fiscal (vê o executado e as medidas, sem planejamento nem texto interno)" };
 const LEGADO = { editor: "admin", cronograma: "gestao", gerente: "gestao", producao: "campo" };   // pedidos antigos
 const longo = (p) => PAPEL_LONGO[LEGADO[p] || p] || p;
+const DESC_PAPEL = { admin: "Edita tudo e gerencia os acessos.", gestao: "Vê tudo, inclusive a tendência e o planejamento, sem editar.", campo: "Lança o que estiver marcado no seu acesso.", fiscal: "Vê o executado e as medidas, sem o planejamento." };
+const icone = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+const IC = { controles: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z", acessos: "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM2 21a7 7 0 0 1 14 0M17 3.5a4 4 0 0 1 0 7.5M22 21a7 7 0 0 0-4-6.3",
+  sair: "M10 4H5v16h5M15 8l4 4-4 4M19 12H9", ver: "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12ZM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z", seta: "m9 6 6 6-6 6" };
 const PEDIVEIS = ["campo", "gestao", "admin"];   // os perfis não são uma escada: o pedido troca o acesso atual
 const GSI_URL = "https://accounts.google.com/gsi/client";
 
@@ -30,12 +34,12 @@ const HTML = `
 <dialog id="dlgConta" class="dlgConta">
   <form id="fConta" method="dialog">
     <div class="head"><h2 id="contaTit">Entrar</h2><button class="btn" value="x" formnovalidate aria-label="Fechar">×</button></div>
-    <p class="sub" id="contaSub"></p>
+    <div id="contaSub" class="sub"></div>
     <div id="gBotao" class="gBotao"></div>
-    <label data-c="nome">Seu nome <input name="nome" maxlength="80" autocomplete="name"></label>
-    <div class="acoes" data-c="nome" style="justify-content:flex-end"><button class="btn primary" id="btnContaOk" value="ok">Salvar nome</button></div>
+    <label data-c="nome">Seu nome <span class="ctNome"><input name="nome" maxlength="80" autocomplete="name"><button class="btn primary" id="btnContaOk" value="ok" hidden>Salvar</button></span></label>
     <div id="contaPedido" class="contaPedido" hidden></div>
     <div class="resImp" id="contaRes" role="status"></div>
+    <button type="button" class="ctLin ctSair" id="contaSair" hidden>${icone(IC.sair)}<span>Sair da conta</span></button>
   </form>
 </dialog>`;
 
@@ -54,13 +58,15 @@ const carregarGsi = () => gsi || (gsi = new Promise((ok, erro) => {
 export function montar(ses, {
   entrar = "Entre com a sua conta Google. O Painel é aberto a todos; o login libera o que o seu acesso permite (o administrador cadastra o seu e-mail em Acessos, na página de controles).",
   semAcesso = "só o Painel", verComo: VC = null } = {}) {
-  // acabamento: a logo volta ao topo; no celular o cabeçalho some ao rolar para baixo e volta ao rolar para cima
+  // acabamento: a logo leva à página de controles, o título volta ao topo; no celular o cabeçalho some ao rolar para baixo e volta ao rolar para cima
   const marca = document.querySelector("header .marca"), cab = marca?.closest("header");
   if (marca) {
-    Object.assign(marca, { tabIndex: 0, title: "Voltar ao topo" }); marca.setAttribute("role", "button");
-    const topo = () => scrollTo({ top: 0, behavior: "smooth" });
-    marca.addEventListener("click", topo);
-    marca.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); topo(); } });
+    const logo = marca.querySelector(".logo");
+    if (logo && !document.getElementById("telaAcessos")) {        // na própria página de controles não há para onde voltar
+      const a = Object.assign(document.createElement("a"), { className: "volta", href: URL_CONTROLES, title: "Todos os controles" });
+      a.setAttribute("aria-label", "Todos os controles"); a.innerHTML = icone("m15 5-7 7 7 7"); logo.before(a); a.append(logo);
+    }
+    marca.addEventListener("click", (ev) => { if (!ev.target.closest("a")) scrollTo({ top: 0, behavior: "smooth" }); });
     let y0 = scrollY;
     addEventListener("scroll", () => { const y = scrollY; if (Math.abs(y - y0) < 6) return; cab.classList.toggle("esconde", y > y0 && y > cab.offsetHeight); y0 = y; }, { passive: true });
   }
@@ -78,7 +84,11 @@ export function montar(ses, {
   const elPed = document.getElementById("contaPedido");
   const mostrarNome = (sim) => elsNome.forEach((e) => (e.hidden = !sim));
 
+  const elSair = document.getElementById("contaSair");
+  f.elements.nome.addEventListener("input", (ev) => (btnOk.hidden = ev.target.value.trim() === ev.target.defaultValue));   // só aparece se o nome mudou
+
   async function abrirEntrar() {
+    dlg.classList.remove("perfil"); elSair.hidden = true;
     document.getElementById("contaTit").textContent = "Entrar";
     document.getElementById("contaSub").textContent = entrar;
     mostrarNome(false); elPed.hidden = true; gBotao.hidden = false; res.textContent = "Carregando o botão do Google…";
@@ -101,18 +111,21 @@ export function montar(ses, {
   }
 
   function abrirPerfil() {
+    const nome = ses.nome || ses.nomeGoogle || ses.email, real = ses.papelReal || ses.papel;
+    dlg.classList.add("perfil"); elSair.hidden = false; elSair.onclick = sair;
     document.getElementById("contaTit").textContent = "Sua conta";
-    document.getElementById("contaSub").innerHTML = `${esc(ses.email)}<br>Acesso atual: <b>${esc(ses.papel ? longo(ses.papel) : semAcesso)}</b>`
-      + (ses.papel === "admin" && !document.getElementById("telaAcessos") ? `<br><a href="${URL_ACESSOS}" target="_blank" rel="noopener">Gerenciar acessos (página de controles)</a>` : "")
-      + (VC && (ses.papel === "admin" || ses.papelReal === "admin") ? `<label class="verComo">Ver o app como
-        <select id="selVerComo">${[["", "Administrador (você)"], ...VC.perfis]
-          .map(([v, n]) => `<option value="${v}"${(ses.verComo || "") === v ? " selected" : ""}>${n}</option>`).join("")}</select>
-        <span class="sub">Só nesta aba; nada muda nos acessos.</span></label>` : "");
+    document.getElementById("contaSub").innerHTML = `<div class="ctEu">${ses.foto ? `<img src="${esc(ses.foto)}" alt="" referrerpolicy="no-referrer">` : `<span class="ctIni" aria-hidden="true">${esc(nome[0].toUpperCase())}</span>`}
+        <div><b class="ctQuem">${esc(nome)}</b><span class="ctMail">${esc(ses.email)}</span></div></div>
+      <p class="ctPapel"><b class="contaPapel${ses.papel ? "" : " pedir"}">${esc(ses.papel ? NOME_PAPEL[ses.papel] : "sem acesso")}</b> ${esc(ses.papel ? DESC_PAPEL[ses.papel] : `Você vê ${semAcesso}.`)}</p>
+      <div class="ctLista">`
+      + (document.getElementById("telaAcessos") ? "" : `<a class="ctLin" href="${URL_CONTROLES}">${icone(IC.controles)}<span>Todos os controles</span>${icone(IC.seta)}</a>`
+        + (ses.papel === "admin" ? `<a class="ctLin" href="${URL_CONTROLES}#acessos">${icone(IC.acessos)}<span>Gerenciar acessos</span>${icone(IC.seta)}</a>` : ""))
+      + (VC && real === "admin" ? `<label class="ctLin">${icone(IC.ver)}<span>Ver como<small>Só nesta aba</small></span>
+        <select id="selVerComo">${[["", "Administrador"], ...VC.perfis]
+          .map(([v, n]) => `<option value="${v}"${(ses.verComo || "") === v ? " selected" : ""}>${n}</option>`).join("")}</select></label>` : "") + `</div>`;
     document.getElementById("selVerComo")?.addEventListener("change", (ev) => verComo(ev.target.value));
-    document.getElementById("contaSub").insertAdjacentHTML("beforeend", `<br><button type="button" class="btn" id="contaSair" style="margin-top:8px">Sair da conta</button>`);
-    document.getElementById("contaSair").onclick = sair;   // no celular o botão Sair do topo não aparece
     mostrarNome(!!ses.papel); gBotao.hidden = true; res.textContent = "";
-    f.elements.nome.value = ses.nome || ses.nomeGoogle || "";
+    f.elements.nome.value = f.elements.nome.defaultValue = ses.nome || ses.nomeGoogle || ""; btnOk.hidden = true;
     desenharPedido();
     if (!dlg.open) dlg.showModal();
   }
@@ -137,11 +150,11 @@ export function montar(ses, {
     }
     const ant = p
       ? `<p class="pedEstado ${p.status === "aceita" ? "ok" : "rec"}">Seu pedido de <b>${esc(longo(p.papel))}</b> foi ${p.status === "aceita" ? "aceito" : "recusado"}${fDt(p.respondido) ? ` em ${fDt(p.respondido)}` : ""}${p.resposta ? `: “${esc(p.resposta)}”` : "."}</p>` : "";
-    elPed.innerHTML = `<h3>${ses.papel ? "Pedir outro acesso" : "Pedir acesso"}</h3>${ant}${ses.papel ? `<p class="sub">O novo acesso substitui o atual.</p>` : ""}
+    elPed.innerHTML = `${ses.papel ? `${ant}<details><summary>Pedir outro acesso</summary><p class="sub">O novo acesso substitui o atual.</p>` : `<h3>Pedir acesso</h3>${ant}`}
       <label>Acesso <select id="pedPapel">${acima.map((k) => `<option value="${k}">${esc(longo(k))}</option>`).join("")}</select></label>
       ${ses.papel ? "" : `<label>Seu nome <input id="pedNome" maxlength="80" autocomplete="name" value="${esc(ses.nomeGoogle || "")}"></label>`}
       <label>Para quê? <span class="sub">(opcional)</span><textarea id="pedMotivo" rows="2" maxlength="500" placeholder="Ex.: sou do planejamento e acompanho o cronograma"></textarea></label>
-      <div class="acoes" style="justify-content:flex-end"><button type="button" class="btn primary" id="btnPedir">Enviar pedido</button></div>`;
+      <div class="acoes" style="justify-content:flex-end"><button type="button" class="btn primary" id="btnPedir">Enviar pedido</button></div>${ses.papel ? "</details>" : ""}`;
     document.getElementById("btnPedir").onclick = async (e) => {
       const b = e.currentTarget, papel = document.getElementById("pedPapel").value;
       const nome = document.getElementById("pedNome")?.value ?? ses.nome ?? ses.nomeGoogle;

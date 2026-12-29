@@ -45,10 +45,10 @@
   .cart.cart td.ct{grid-column:1/-1;order:-1;font-size:15px;font-weight:600}.cart :is(input:not([type=checkbox]),select){width:100%;min-width:0}
 }
 
-/* ---------- barra de rolagem fina, sem setas, que só aparece ao rolar ou com o mouse em cima (no celular o aparelho já faz assim) ---------- */
+/* ---------- barra de rolagem fina e sem setas, sempre visível no computador (no celular o aparelho cuida) ---------- */
 @media (pointer:fine){@supports selector(::-webkit-scrollbar){
   html,.scroll,dialog,textarea{scrollbar-width:auto;scrollbar-color:auto}
   ::-webkit-scrollbar{width:12px;height:12px}::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}::-webkit-scrollbar-button{display:none}
-  ::-webkit-scrollbar-thumb{border:3px solid transparent;border-radius:8px;background:transparent content-box}
-  .rolando::-webkit-scrollbar-thumb{background-color:color-mix(in srgb,var(--muted) 60%,transparent)}::-webkit-scrollbar-thumb:hover,::-webkit-scrollbar-thumb:active{background-color:var(--muted)}
+  ::-webkit-scrollbar-thumb{border:3px solid transparent;border-radius:8px;background:color-mix(in srgb,var(--muted) 45%,transparent) content-box}
+  ::-webkit-scrollbar-thumb:hover,::-webkit-scrollbar-thumb:active{background-color:var(--muted)}
 }}

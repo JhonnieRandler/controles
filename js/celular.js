@@ -1,5 +1,5 @@
-/* Uso no celular, igual em todos os controles: abas embaixo, filtros sempre à mão, tabelas largas em cartões e barra de
-   rolagem que some. O desenho está em css/celular.css. Chamar depois que o app desenhou a página:
+/* Uso no celular, igual em todos os controles: abas embaixo, filtros sempre à mão, tabelas largas em cartões.
+   O desenho está em css/celular.css. Chamar depois que o app desenhou a página:
      celular({ abas: ["painel", …],          as que ficam na barra quando há mais de 5 (sem isso, as 4 primeiras); o resto vai para "Mais"
                curto: { lancar: "Lançar" },  nome curto de uma aba, só na barra
                tabelas: { "#t": 0 } })       tabela (ou caixa que a contém) → coluna que vira título do cartão; null = desenho próprio no CSS do site */
@@ -65,13 +65,4 @@ function cartoes(tabelas) {
   alvos.forEach((a) => { vigia.observe(a[1], { childList: true }); rotula(a); }); cel.addEventListener("change", () => alvos.forEach(rotula));
 }
 
-/* barra de rolagem: aparece ao rolar e some depois de um instante */
-function rolagem() {
-  const some = new WeakMap();
-  document.addEventListener("scroll", (ev) => {
-    const e = ev.target === document ? document.documentElement : ev.target; e.classList.add("rolando");
-    clearTimeout(some.get(e)); some.set(e, setTimeout(() => e.classList.remove("rolando"), 900));
-  }, { capture: true, passive: true });
-}
-
-export function celular({ tabelas = {}, ...o } = {}) { barra(o); filtros(); cartoes(tabelas); rolagem(); }
+export function celular({ tabelas = {}, ...o } = {}) { barra(o); filtros(); cartoes(tabelas); }
