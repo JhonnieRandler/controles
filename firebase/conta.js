@@ -45,7 +45,7 @@ export const PAPEIS = {
 };
 // o que o Campo pode lançar (acessos/{e-mail}.pode); sem a lista, tudo (acessos antigos)
 export const LANCAMENTOS = { estacas: "Estacas (apontamentos, interferências, blocos)", armacao: "Armação (tramos)",
-  concretagem: "Concretagem (injeção das raiz e concretagem das metálicas, com o volume)",
+  concretagem: "Concretagem (injeção das raiz e concretagem das escavadas, com o volume)",
   premoldados: "Pré-moldados (concretagem das peças na fábrica; não mexe nas estacas)" };
 // acesso antigo sem a lista: as três primeiras, como nas regras (pré-moldados só marcando)
 const PODE_ANTIGO = ["estacas", "armacao", "concretagem"];

@@ -65,4 +65,11 @@ function cartoes(tabelas) {
   alvos.forEach((a) => { vigia.observe(a[1], { childList: true }); rotula(a); }); cel.addEventListener("change", () => alvos.forEach(rotula));
 }
 
+/* modo relatório: no celular os filtros da barra ficam recolhidos neste botão */
+document.addEventListener("click", (ev) => {
+  const b = ev.target.closest(".rel-ft"); if (!b) return;
+  b.setAttribute("aria-expanded", b.closest(".rel-bar").classList.toggle("aberto"));
+  dispatchEvent(new Event("resize"));               // a folha se ajusta ao espaço que sobrou
+});
+
 export function celular({ tabelas = {}, ...o } = {}) { barra(o); filtros(); cartoes(tabelas); }
