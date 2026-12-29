@@ -4,7 +4,7 @@
    O botão é o oficial do Google (accounts.google.com/gsi/client), baixado só quando alguém clica em
    Entrar; o módulo de login do Firebase (firebase/conta.js) só vem para quem clica ou já entrou antes
    neste navegador. Entrar e sair recarregam a página no modo certo. */
-import { marcar } from "./sessao.js";
+import { marcar, PERFIS, verComo } from "./sessao.js";
 
 const URL_CONTROLES = new URL("../", import.meta.url).href;   // este arquivo mora em controles/js: um nível acima é a página de controles
 const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
@@ -53,11 +53,10 @@ const carregarGsi = () => gsi || (gsi = new Promise((ok, erro) => {
   document.head.appendChild(s);
 }));
 
-/** entrar: texto da janela de login; semAcesso: o que vê quem não tem perfil; verComo: { chave, perfis: [[valor, nome]] },
-    para o administrador ver a página como outro perfil (só em quem trata a chave do sessionStorage). */
+/** entrar: texto da janela de login; semAcesso: o que vê quem não tem perfil. */
 export function montar(ses, {
   entrar = "Entre com a sua conta Google. O Painel é aberto a todos; o login libera o que o seu acesso permite (o administrador cadastra o seu e-mail em Acessos, na página de controles).",
-  semAcesso = "só o Painel", verComo: VC = null } = {}) {
+  semAcesso = "só o Painel" } = {}) {
   // acabamento: a logo leva à página de controles, o título volta ao topo; no celular o cabeçalho some ao rolar para baixo e volta ao rolar para cima
   const marca = document.querySelector("header .marca"), cab = marca?.closest("header");
   if (marca) {
@@ -74,9 +73,8 @@ export function montar(ses, {
   if (!el) return;
   document.body.insertAdjacentHTML("beforeend", HTML);
   // administrador vendo como outro perfil: faixa no topo para lembrar e voltar
-  const verComo = (v) => { try { v ? sessionStorage.setItem(VC.chave, v) : sessionStorage.removeItem(VC.chave); } catch (e) {} location.reload(); };
   if (ses.verComo) {
-    document.body.insertAdjacentHTML("afterbegin", `<div class="faixaVerComo">Você está vendo o app como <b>${esc(ses.verComo === "publico" ? "público (sem login)" : NOME_PAPEL[ses.verComo])}</b> <button type="button" class="btn sec sm" id="btnVoltarAdmin">Voltar a administrador</button></div>`);
+    document.body.insertAdjacentHTML("afterbegin", `<div class="faixaVerComo">Você está vendo o app como <b>${esc(PERFIS[ses.verComo].nome)}</b> <button type="button" class="btn sec sm" id="btnVoltarAdmin">Voltar a administrador</button></div>`);
     document.getElementById("btnVoltarAdmin").onclick = () => verComo(null);
   }
   const dlg = document.getElementById("dlgConta"), f = document.getElementById("fConta"), res = document.getElementById("contaRes");
@@ -120,8 +118,8 @@ export function montar(ses, {
       <div class="ctLista">`
       + (document.getElementById("telaAcessos") ? "" : `<a class="ctLin" href="${URL_CONTROLES}">${icone(IC.controles)}<span>Todos os controles</span>${icone(IC.seta)}</a>`
         + (ses.papel === "admin" ? `<a class="ctLin" href="${URL_CONTROLES}#acessos">${icone(IC.acessos)}<span>Gerenciar acessos</span>${icone(IC.seta)}</a>` : ""))
-      + (VC && real === "admin" ? `<label class="ctLin">${icone(IC.ver)}<span>Ver como<small>Só nesta aba</small></span>
-        <select id="selVerComo">${[["", "Administrador"], ...VC.perfis]
+      + (real === "admin" ? `<label class="ctLin">${icone(IC.ver)}<span>Ver como<small>Só nesta aba</small></span>
+        <select id="selVerComo">${[["", "Administrador"], ...Object.entries(PERFIS).map(([v, p]) => [v, p.nome])]
           .map(([v, n]) => `<option value="${v}"${(ses.verComo || "") === v ? " selected" : ""}>${n}</option>`).join("")}</select></label>` : "") + `</div>`;
     document.getElementById("selVerComo")?.addEventListener("change", (ev) => verComo(ev.target.value));
     mostrarNome(!!ses.papel); gBotao.hidden = true; res.textContent = "";

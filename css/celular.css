@@ -7,6 +7,9 @@
   header h1,header .src{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}header h1{font-size:16px;line-height:1.25}
   header .h1-pre,header .h1-sub,header .contaEu~#btnSair,header #btnAtualizar,header .h-larga{display:none}header .h-larga+.h-curta{display:inline}
   header .topo-acoes{width:auto;flex:none;flex-wrap:nowrap;gap:6px}header .conta{margin:0}header .contaEu:not(:has(img))::before{content:"Conta"}
+  /* ---------- filtros: cada grupo ocupa a largura toda do cartão ---------- */
+  main .seg-tabs{gap:10px;padding:12px}main .seg-tabs .seg-group{display:flex;flex:1 0 100%;min-width:0}main .seg-tabs .seg-group button{flex:1 1 auto;padding:5px 6px}
+  main .seg-tabs>span{flex:1 0 100%;flex-wrap:wrap}
 
   /* ---------- abas embaixo ---------- */
   .abas.uma{display:none}

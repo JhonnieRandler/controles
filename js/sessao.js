@@ -5,11 +5,34 @@ const MARCAS = ["dragagem.conta", "otws.conta"];
 export const jaEntrou = () => { try { return MARCAS.some((k) => localStorage.getItem(k) === "1"); } catch (e) { return false; } };
 export const marcar = (sim) => { try { MARCAS.forEach((k) => (sim ? localStorage.setItem(k, "1") : localStorage.removeItem(k))); } catch (e) {} };
 
+/** Perfis que o administrador pode simular ("Ver como", na janela da conta). Vale em todos os controles, só nesta aba do
+    navegador: o que aparece, o que é lido e os botões de gravar seguem o perfil escolhido. */
+const VER_COMO = "otws.verComo";
+export const PERFIS = {
+  gestao: { nome: "Gestão", papel: "gestao" },
+  gerencia: { nome: "Gestão com o Gerencial", papel: "gestao", gerencial: true },
+  campo: { nome: "Produção (tudo)", papel: "campo", pode: ["estacas", "armacao", "concretagem", "premoldados"] },
+  "campo-arm": { nome: "Produção (armação e concretagem)", papel: "campo", pode: ["armacao", "concretagem"] },
+  fiscal: { nome: "Fiscal", papel: "fiscal" },
+  publico: { nome: "Público (sem login)", papel: null },
+};
+/** Aplica o perfil simulado à sessão. Só para administrador: para os demais a marca não muda nada. */
+export function comoPerfil(ses) {
+  let v = null; try { v = sessionStorage.getItem(VER_COMO); } catch (e) {}
+  if (ses.papel !== "admin" || !Object.hasOwn(PERFIS, v || "")) return ses;
+  const { papel, pode = [], gerencial = false } = PERFIS[v];
+  return { ...ses, papelReal: "admin", verComo: v, papel, pode, gerencial };
+}
+export function verComo(v) {
+  try { v ? sessionStorage.setItem(VER_COMO, v) : sessionStorage.removeItem(VER_COMO); } catch (e) {}
+  location.reload();
+}
+
 /** Sessão atual. Quem nunca entrou neste navegador não baixa o módulo de login. */
 export async function lerSessao() {
   const vazia = { email: null, papel: null, verificado: false };
   if (!jaEntrou()) return vazia;
-  try { return await (await import("../firebase/conta.js")).sessao(); }
+  try { return comoPerfil(await (await import("../firebase/conta.js")).sessao()); }
   catch (e) { console.warn("Login:", e); return { ...vazia, erro: e }; }
 }
 

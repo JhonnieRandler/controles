@@ -50,7 +50,35 @@ header .src{color:var(--muted);font-size:12px}
 /* ---------- abas ---------- */
 .abas::-webkit-scrollbar{display:none}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-width:0}
-.esqueleto header{min-height:62px}
+
+/* ---------- esqueleto de carregamento (js/esqueleto.js) ---------- */
+.sk{display:block;max-width:100%;border-radius:6px;background:linear-gradient(90deg,var(--grid) 0%,var(--grid) 35%,color-mix(in srgb,var(--grid) 45%,var(--card)) 50%,var(--grid) 65%,var(--grid) 100%);background-size:300% 100%;animation:skBrilho 1.6s ease-in-out infinite}
+@keyframes skBrilho{0%{background-position:100% 0}100%{background-position:0 0}}
+@media (prefers-reduced-motion:reduce){.sk{animation:none}}
+.esqueleto header{min-height:72px;flex-wrap:nowrap}.esqueleto .topo-acoes{flex:none;flex-wrap:nowrap}
+.sk-marca{display:flex;align-items:center;gap:12px;flex:1;min-width:0}.sk-marca>.sk{flex:none}.sk-marca>div{min-width:0}
+.sk-abas{display:flex;gap:28px;align-items:center;height:39px;padding:0 12px;margin:0 0 15px;box-shadow:inset 0 -1px var(--line);overflow:hidden}
+.sk-topo{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.sk-texto{text-align:center;color:var(--muted);font-size:12px;margin:10px 0 0}
+.sk-erro{max-width:640px;margin:40px auto;padding:14px 16px;border:1px solid var(--bad);border-radius:10px;background:var(--card);color:var(--ink);font-size:14px}
+.sk-barra{position:fixed;inset:auto 0 0;z-index:44;display:flex;height:59px;padding:0 4px env(safe-area-inset-bottom);background:var(--card);border-top:1px solid var(--line)}
+.sk-barra>div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+@media (max-width:700px){.esqueleto header{min-height:57px;padding:8px 12px}.esqueleto .topo-acoes{gap:6px}.sk-marca{gap:9px}.sk-topo{flex-wrap:wrap}}
+
+/* botão da conta igual em todos os controles, da altura dos outros botões do topo */
+header #conta{display:inline-flex;align-items:center;gap:8px;margin:0}
+header #conta .contaEu{display:inline-flex;align-items:center;gap:8px;height:33px;max-width:280px;margin:0;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit;font-size:13px;text-decoration:none;cursor:pointer}
+header #conta .contaEu:hover{border-color:var(--brand)}header #conta .contaFoto{width:22px;height:22px;margin:0;flex:none}
+header #conta .contaNome{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+header #conta .contaPapel{margin:0;padding:2px 8px;border-radius:10px;background:var(--chip);color:var(--ink);font-size:11px;font-weight:600;white-space:nowrap}header #conta .contaPapel::before{content:none}
+header #conta .contaPapel.pedir{background:#f0b400;color:#1d2733;text-decoration:none}
+@media (max-width:700px){
+  /* botões do topo: todos com a mesma altura; os de ícone e o da foto, quadrados */
+  header .topo-acoes button{min-height:40px}header .topo-acoes>.btn.ic{width:40px;padding:0;justify-content:center}
+  header #conta .contaEu{height:40px;min-width:40px;justify-content:center;gap:0;overflow:hidden}
+  header #conta .contaEu:has(img){width:40px;padding:0}header #conta .contaFoto{width:28px;height:28px}
+  header #conta :is(.contaNome,.contaPapel){display:none}
+}
 
 /* ---------- conta (login com o Google, igual ao Controle de Dragagem) ---------- */
 .dlgConta::backdrop{background:rgba(0,0,0,.45)}

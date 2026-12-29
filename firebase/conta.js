@@ -85,7 +85,7 @@ async function registrar(u, email) {
   } catch (e) { console.warn("Registro do usuário:", e.code || e); }
 }
 
-/** {email, papel, nome, foto, pedido} da sessão atual (email null = ninguém logado). */
+/** {email, uid, papel, nome, foto, pedido} da sessão atual (email null = ninguém logado). */
 export async function sessao() {
   const u = await usuarioAtual();
   if (!u) return { email: null, papel: null, nome: null, foto: null };
@@ -93,7 +93,7 @@ export async function sessao() {
   definirAutor(email);
   registrar(u, email);
   const [ac, pedido] = await Promise.all([acessoDe(u), pedidoDe(email)]);
-  return { email, foto: u.photoURL || null, ...ac, pedido, nomeGoogle: u.displayName || null };
+  return { email, uid: u.uid, foto: u.photoURL || null, ...ac, pedido, nomeGoogle: u.displayName || null };
 }
 
 /** Entra no Firebase com o token de identidade devolvido pelo botão do Google. */

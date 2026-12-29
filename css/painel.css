@@ -120,9 +120,6 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 body:not([data-modo="edicao"]) .so-editor{display:none !important}
 body:not([data-modo="edicao"]):not([data-modo="cronograma"]) .so-cron{display:none !important}
 .carregando[hidden]{display:none}
-@keyframes skBrilho{0%{background-position:100% 0}100%{background-position:0 0}}
-.sk-filtros{gap:14px}
-.sk-kpi{min-height:96px}
 body.pronto main{animation:skEntra .35s ease-out}
 @keyframes skEntra{from{opacity:0}to{opacity:1}}
 

@@ -59,15 +59,14 @@ service cloud.firestore {
         && depois.diff(antes).changedKeys().size() == 0
         && novas.size() + tiradas.size() <= 1
         && (novas.size() == 0 || itemPremoldadoOk(id, depois[novas[0]]))
-        && (tiradas.size() == 0 || antes[tiradas[0]].por == meuEmail());
+        && (tiradas.size() == 0 || antes[tiradas[0]].por == request.auth.uid);
     }
     function itemPremoldadoOk(id, i) {
-      return i.keys().hasOnly(['id', 'seg', 'tipo', 'qtd', 'data', 'por', 'porNome', 'criadoEm'])
-        && i.por == meuEmail()
+      return i.keys().hasOnly(['id', 'seg', 'tipo', 'qtd', 'data', 'por', 'criadoEm'])
+        && i.por == request.auth.uid   // documento público: só o código da conta, nunca nome ou e-mail (LGPD)
         && i.data is string && i.data.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
         && i.seg is string && i.seg.size() <= 20
         && i.tipo is string && i.tipo.size() <= 20
-        && (i.get('porNome', null) == null || (i.porNome is string && i.porNome.size() <= 120))
         && (id != 'concretagem' || (i.qtd is int && i.qtd >= 1 && i.qtd <= 500));
     }
     function veCronograma() { return ehAdmin() || ehGestao(); }
