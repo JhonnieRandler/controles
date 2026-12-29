@@ -44,7 +44,7 @@
   .cart.cart,.cart>tbody{display:block}.cart.cart .cab,.cart>thead{display:none}
   .cart.cart tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;padding:12px 2px;border-bottom:1px solid var(--line)}
   .cart.cart td{display:block;border:0;padding:0;text-align:left;white-space:normal;overflow-wrap:anywhere;font-size:13px;min-width:0}.cart.cart.cart tr td{background:none}
-  .cart td[data-l]::before{content:attr(data-l);display:block;font-size:11px;font-weight:400;color:var(--muted);margin-bottom:1px}.cart td[data-l=""],.cart td[colspan]{grid-column:1/-1}.cart.cart td.vz{display:none}
+  html:not(.imprimindo-tela) .cart td[data-l]::before{content:attr(data-l);display:block;font-size:11px;font-weight:400;color:var(--muted);margin-bottom:1px}.cart td[data-l=""],.cart td[colspan]{grid-column:1/-1}.cart.cart td.vz{display:none}
   .cart.cart td.ct{grid-column:1/-1;order:-1;font-size:15px;font-weight:600}.cart :is(input:not([type=checkbox]),select){width:100%;min-width:0}
 }
 
