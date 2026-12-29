@@ -76,7 +76,7 @@ export function montar(ses, {
     let y0 = scrollY;
     addEventListener("scroll", () => { const y = scrollY; if (Math.abs(y - y0) < 6) return; cab.classList.toggle("esconde", y > y0 && y > cab.offsetHeight); y0 = y; }, { passive: true });
   }
-  document.body.insertAdjacentHTML("beforeend", `<footer class="rodPriv"><a href="${URL_PRIV}">Privacidade</a></footer>`);
+  if (!document.querySelector(".rodPriv")) document.body.insertAdjacentHTML("beforeend", `<footer class="rodPriv"><a href="${URL_PRIV}">Privacidade</a></footer>`);
   const el = document.getElementById("conta");
   if (!el) return;
   document.body.insertAdjacentHTML("beforeend", HTML);
@@ -130,7 +130,7 @@ export function montar(ses, {
   };
 
   async function abrirEntrar() {
-    dlg.classList.remove("perfil"); elSair.hidden = true; elPriv.hidden = true; elAviso.hidden = false;
+    dlg.classList.remove("ctPerfil"); elSair.hidden = true; elPriv.hidden = true; elAviso.hidden = false;
     document.getElementById("contaTit").textContent = "Entrar";
     document.getElementById("contaSub").textContent = entrar;
     mostrarNome(false); elPed.hidden = true; gBotao.hidden = false;
@@ -140,7 +140,7 @@ export function montar(ses, {
 
   function abrirPerfil() {
     const nome = ses.nome || ses.nomeGoogle || ses.email, real = ses.papelReal || ses.papel;
-    dlg.classList.add("perfil"); elSair.hidden = false; elSair.onclick = sair; elPriv.hidden = false; elPriv.open = false; elExc.hidden = true; elAviso.hidden = true;
+    dlg.classList.add("ctPerfil"); elSair.hidden = false; elSair.onclick = sair; elPriv.hidden = false; elPriv.open = false; elExc.hidden = true; elAviso.hidden = true;
     document.getElementById("contaTit").textContent = "Sua conta";
     document.getElementById("contaSub").innerHTML = `<div class="ctEu">${ses.foto ? `<img src="${esc(ses.foto)}" alt="" referrerpolicy="no-referrer">` : `<span class="ctIni" aria-hidden="true">${esc(nome[0].toUpperCase())}</span>`}
         <div><b class="ctQuem">${esc(nome)}</b><span class="ctMail">${esc(ses.email)}</span></div></div>

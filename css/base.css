@@ -85,7 +85,7 @@ header #conta .contaPapel.pedir{background:#f0b400;color:#1d2733;text-decoration
 #dlgConta{width:min(420px,calc(100vw - 24px));max-height:92vh;padding:0;border-radius:16px;overflow:auto;box-shadow:0 24px 60px rgba(0,0,0,.28)}
 #dlgConta form{padding:16px 20px 20px}
 #dlgConta .head .btn{width:36px;height:36px;min-height:0;padding:0;border:0;border-radius:50%;background:var(--chip);color:var(--ink);font-size:20px;line-height:1}
-#dlgConta.perfil h2{font-size:13px;font-weight:600;color:var(--muted)}#dlgConta.perfil #contaSub{margin:0;font-size:13px}
+#dlgConta.ctPerfil h2{font-size:13px;font-weight:600;color:var(--muted)}#dlgConta.ctPerfil #contaSub{margin:0;font-size:13px}
 .ctEu{display:flex;align-items:center;gap:14px;margin:8px 0 14px}.ctEu>div{min-width:0}
 .ctEu img,.ctIni{width:60px;height:60px;flex:none;border-radius:50%;box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--brand)}
 .ctIni{display:grid;place-items:center;background:var(--brand);color:var(--brand-ink);font-size:26px;font-weight:600}

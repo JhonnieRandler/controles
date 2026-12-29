@@ -3,7 +3,7 @@
 // marca de que alguém já entrou neste navegador; as duas chaves valem em todos os controles
 const MARCAS = ["dragagem.conta", "otws.conta"];
 export const jaEntrou = () => { try { return MARCAS.some((k) => localStorage.getItem(k) === "1"); } catch (e) { return false; } };
-export const marcar = (sim) => { try { MARCAS.forEach((k) => (sim ? localStorage.setItem(k, "1") : localStorage.removeItem(k))); } catch (e) {} };
+export const marcar = (sim) => { try { MARCAS.forEach((k) => (sim ? localStorage.setItem(k, "1") : localStorage.removeItem(k))); if (!sim) localStorage.removeItem("otws.gerencial"); } catch (e) {} };
 
 // o Google Analytics foi desligado (LGPD): apaga os cookies que ele deixou em quem já visitou os sites
 for (const c of document.cookie.split("; ")) { const n = c.split("=")[0];

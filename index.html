@@ -25,15 +25,15 @@
 <!-- tema salvo aplicado já no carregamento (mesma chave dos controles de Dragagem e Estacas) -->
 <script>try { const t = localStorage.getItem("dragagem.tema"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
 <script type="importmap">{"imports":{
-  "./firebase/firebase-init.js":"./firebase/firebase-init.js?v=2026.12.28r",
-  "./firebase/controles.js":"./firebase/controles.js?v=2026.12.28r",
-  "./firebase/conta.js":"./firebase/conta.js?v=2026.12.28r",
-  "./js/conta.js":"./js/conta.js?v=2026.12.28r",
-  "./js/sessao.js":"./js/sessao.js?v=2026.12.28r",
-  "./js/acessos.js":"./js/acessos.js?v=2026.12.28r"}}</script>
-<link rel="stylesheet" href="css/base.css?v=2026.12.28r">
-<link rel="stylesheet" href="app.css?v=2026.12.28r">
-<script src="controles.js?v=2026.12.28r"></script>
+  "./firebase/firebase-init.js":"./firebase/firebase-init.js?v=2026.12.28s",
+  "./firebase/controles.js":"./firebase/controles.js?v=2026.12.28s",
+  "./firebase/conta.js":"./firebase/conta.js?v=2026.12.28s",
+  "./js/conta.js":"./js/conta.js?v=2026.12.28s",
+  "./js/sessao.js":"./js/sessao.js?v=2026.12.28s",
+  "./js/acessos.js":"./js/acessos.js?v=2026.12.28s"}}</script>
+<link rel="stylesheet" href="css/base.css?v=2026.12.28s">
+<link rel="stylesheet" href="app.css?v=2026.12.28s">
+<script src="controles.js?v=2026.12.28s"></script>
 <link rel="icon" type="image/svg+xml" href="img/logo.svg">
 </head>
 <!-- Página de entrada com o link de todos os controles. A lista fica em controles.js. -->
@@ -57,6 +57,7 @@
   <nav class="grade" id="lista" aria-label="Controles"></nav>
 </main>
 <footer id="rodape"></footer>
+<footer class="rodPriv"><a href="privacidade.html">Privacidade</a></footer>
 <!-- Acessos (só administradores): os mesmos para todos os controles; as regras do Firestore só aceitam gravações de um administrador -->
 <div id="telaAcessos" class="tela-acessos" hidden>
   <div class="ac-topo">
@@ -103,7 +104,10 @@
     </a>`).join("");
   document.getElementById("rodape").textContent = `${L.length} controle${L.length === 1 ? "" : "s"}`;
   }
-  desenhar(null);
+  // o cartão do Gerencial sai já na abertura para quem o tinha na última visita; o login confirma ou tira logo depois
+  let comGer = false;
+  try { comGer = localStorage.getItem("otws.conta") === "1" && localStorage.getItem("otws.gerencial") === "1" && !sessionStorage.getItem("otws.verComo"); } catch (e) {}
+  desenhar(comGer);
   document.getElementById("btnTema").onclick = () => {
     const el = document.documentElement;
     const escuro = el.dataset.theme ? el.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
@@ -117,7 +121,10 @@
   import { montar } from "./js/conta.js";
   const ses = await lerSessao();
   window.SESSAO = ses;
-  if (ses.gerencial) desenhar(true);
+  if (!ses.erro) {                                    // sem conexão: fica como na última visita
+    if (!!ses.gerencial !== comGer) desenhar(ses.gerencial);
+    if (ses.email && !ses.verComo) try { localStorage.setItem("otws.gerencial", ses.gerencial ? "1" : "0"); } catch (e) {}
+  }
   montar(ses, { semAcesso: "só o que é público",
     entrar: "Entre com a sua conta Google. O login é o mesmo em todos os controles e libera o que o seu acesso permite (o administrador cadastra o seu e-mail em Acessos, nesta página)." });
   // Acessos: botão para administradores; o link "Gerenciar acessos" dos controles abre direto (#acessos)
