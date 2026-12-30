@@ -65,7 +65,7 @@ export function mostrarAviso(el, usados, comum) {
   const av = comum ? conferirDesenhos(usados, comum.docs) : [], novas = av.filter((a) => a.tipo === "nova").length, resto = av.length - novas;
   el.hidden = !av.length;
   el.innerHTML = av.length ? `<details class="proj-aviso"><summary><b>Projetos:</b> ${[novas && `${novas} ${novas > 1 ? "desenhos com revisão nova" : "desenho com revisão nova"}`, resto && `${resto} a conferir`].filter(Boolean).join(" · ")}</summary>
-    <ul>${av.map((a) => `<li>${frase(a)}</li>`).join("")}</ul><p>Controle de projetos da Engenharia de ${br(comum.ref)}. Os dados deste controle só mudam quando o desenho novo for conferido e carregado.</p></details>` : "";
+    <ul>${av.map((a) => `<li>${frase(a)}</li>`).join("")}</ul><p>Controle de projetos da Engenharia: rev${comum.num}, com dados até ${br(comum.ate)}. Os dados deste controle só mudam quando o desenho novo for conferido e carregado.</p></details>` : "";
 }
 /** Lê o resumo publicado, mostra o aviso e devolve o resumo. Sem permissão ou sem publicação: não mostra nada, null. */
 export async function avisarProjetos(el, usados) {
