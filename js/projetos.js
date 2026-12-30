@@ -40,14 +40,23 @@ const frase = (a) => {
 };
 /* ---------- pré-moldados: situação para fabricar ---------- */
 export const GRAVIDADE = ["LIBERADO", "SEM OBJEÇÕES", "EM ANÁLISE", "PENDENTE", "REJEITADO"];   // a pior por último
+/** Cor e nome de cada situação nas plantas por projeto. cor: peças de Pré-moldados; forte: bolinhas de Estacas; varias: "160 liberadas". */
+export const SIT_PROJ = {
+  LIBERADO: { cor: "#8fd1a4", forte: "#2e8b57", nome: "Liberado para construção", varias: "liberadas" },
+  "SEM OBJEÇÕES": { cor: "#cfe6a0", forte: "#b7d433", nome: "Sem objeções, falta emitir para construção", varias: "sem objeções" },
+  "EM ANÁLISE": { cor: "#f3d27a", forte: "#f0a500", nome: "Em análise", varias: "em análise" },
+  REJEITADO: { cor: "#f0a8a0", forte: "#d9483b", nome: "Rejeitado, em revisão", varias: "rejeitadas" },
+  "BÁSICO": { cor: "#c9b8e8", forte: "#9a7fd1", nome: "Só projeto básico", varias: "só com projeto básico" },
+  PENDENTE: { cor: "#d9dde3", forte: "#8d98a6", nome: "Executivo pendente", varias: "com executivo pendente" },
+  "SEM DADO": { cor: "#eceff3", forte: "#c5ccd6", nome: "Situação ainda não publicada", varias: "sem situação publicada" } };
 /** Situação de um desenho para fabricar. Mais rígida que a do dashboard: liberado só com o retorno do cliente preenchido,
-    e a reprovação da Wosniak (NAP) também conta como rejeitado. */
+    e a reprovação da Wosniak (NAP) da revisão atual também conta como rejeitado. */
 export function situacaoFabricar(d) {
   if (!d || d[1] === "aguardando" || d[1] === "cancelado") return "PENDENTE";
   const r = d[4] || "";
   return r.includes("LIBERADO") ? "LIBERADO" : r === "REJEITADO" || d[5] === "NAP" ? "REJEITADO" : r.includes("SEM OBJE") ? "SEM OBJEÇÕES" : "EM ANÁLISE";
 }
-/** liberacao: { "seg|tipo": [{ papel, dwg, ns? }] } (premoldados/js/dados/planta.js) → { "seg|tipo": { sit, docs } }.
+/** liberacao: { "seg|tipo": [{ papel, dwg, ns? }] } (premoldados/js/dados/planta.js; em estacas/js/dados/projetos.js a chave é o desenho de armação) → { "seg|tipo": { sit, docs } }.
     A situação do tipo é a PIOR entre arranjo, forma e armadura. */
 export function situacaoTipos(liberacao, docs) {
   const pior = (l) => l.reduce((a, b) => (GRAVIDADE.indexOf(b) > GRAVIDADE.indexOf(a) ? b : a), "LIBERADO");

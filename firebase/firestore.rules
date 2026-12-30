@@ -178,7 +178,7 @@ service cloud.firestore {
           || (controle == 'estacas' && subcolecao == 'interno' && (veInterno() || (ehFiscal() && id == 'interferencias')))
           || (controle == 'estacas' && subcolecao == 'planos' && veCronograma())
           || (controle == 'premoldados' && subcolecao == 'fabricacao')
-          || (controle == 'premoldados' && subcolecao == 'projetos' && temAcesso());
+          || (controle in ['premoldados', 'estacas'] && subcolecao == 'projetos' && temAcesso());
         allow write: if ehEditor() && !(subcolecao in ['ciclos', 'cronograma', 'publicacoes', 'historico']);
         // Produção: sem delete, para ninguém apagar um segmento inteiro
         allow create, update: if
