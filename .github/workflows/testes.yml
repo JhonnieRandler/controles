@@ -50,3 +50,4 @@ jobs:
           node painel-gerencial/ferramentas/testar_leitores.mjs
           node painel-gerencial/ferramentas/testar_publicacao.mjs
           node painel-gerencial/ferramentas/testar_semanas.mjs
+          node painel-gerencial/ferramentas/testar_projetos.mjs
