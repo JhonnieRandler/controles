@@ -7,6 +7,7 @@ rules_version = '2';
 // Quem pode o quê (login do Firebase Authentication com a conta Google; e-mail verificado pelo Google):
 //   qualquer pessoa ............ lê o resumo (controles/{controle}) e o que os Painéis mostram (ciclos da dragagem;
 //                                cadastro, apontamentos e campo das estacas)
+//   quem tem acesso aprovado ... + lê a situação do projeto de cada tipo de peça (cores do mapa de pré-moldados)
 //   papel "fiscal" ............. + lê a descrição das interferências; não lê planejamento nem texto interno
 //   papel "campo" (Produção) ... + lê o texto interno das estacas (observações e equipe) e grava o que estiver
 //                                marcado em acessos/{e-mail}.pode: "estacas" (apontamentos, interferências,
@@ -71,6 +72,7 @@ service cloud.firestore {
     }
     function veCronograma() { return ehAdmin() || ehGestao(); }
     function veInterno() { return ehAdmin() || ehGestao() || ehCampo(); }
+    function temAcesso() { return veInterno() || ehFiscal(); }   // aprovado por administrador; só entrar com o Google não basta
     function veGerencial() {
       return ehAdmin() || papel() == 'gerente' || (logado() && exists(refAcesso()) && get(refAcesso()).data.get('gerencial', false) == true);
     }
@@ -175,7 +177,8 @@ service cloud.firestore {
           || (controle == 'estacas' && subcolecao in ['cadastro', 'apontamentos', 'campo'])
           || (controle == 'estacas' && subcolecao == 'interno' && (veInterno() || (ehFiscal() && id == 'interferencias')))
           || (controle == 'estacas' && subcolecao == 'planos' && veCronograma())
-          || (controle == 'premoldados' && subcolecao == 'fabricacao');
+          || (controle == 'premoldados' && subcolecao == 'fabricacao')
+          || (controle == 'premoldados' && subcolecao == 'projetos' && temAcesso());
         allow write: if ehEditor() && !(subcolecao in ['ciclos', 'cronograma', 'publicacoes', 'historico']);
         // Produção: sem delete, para ninguém apagar um segmento inteiro
         allow create, update: if

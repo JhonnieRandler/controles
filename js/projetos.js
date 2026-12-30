@@ -1,6 +1,6 @@
 /* Desenhos de projeto que cada controle usa x o controle de projetos da Engenharia.
    O Painel Gerencial publica, a cada envio da planilha, um resumo em controles/cronograma/cronograma/projetos (lido só
-   por gestão e administradores): { arquivo, ref, docs: { "GEN-CIV-DWG-00008": [revisão, situação, emissão, data do retorno, retorno] } }.
+   por gestão e administradores): { arquivo, ref, docs: { "GEN-CIV-DWG-00008": [revisão, situação, emissão, data do retorno, retorno, análise Wosniak] } }.
    A situação atualiza sozinha; cota, posição e peça saem do desenho e precisam ser conferidas por alguém. */
 export const SITUACOES = { liberado: "Liberado para construção", semobj: "Sem objeções", analise: "Em análise no cliente", revisao: "Em revisão no CSD", aguardando: "Aguardando emissão", cancelado: "Cancelado" };
 const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -38,6 +38,28 @@ const frase = (a) => {
     : a.tipo === "difere" ? `${nome}: este controle usa a ${esc(a.rev)}, e a planilha da Engenharia está na ${esc(a.atual || "sem revisão")}. Confira qual vale.`
     : `${nome}: não está na planilha da Engenharia.`;
 };
+/* ---------- pré-moldados: situação para fabricar ---------- */
+export const GRAVIDADE = ["LIBERADO", "SEM OBJEÇÕES", "EM ANÁLISE", "PENDENTE", "REJEITADO"];   // a pior por último
+/** Situação de um desenho para fabricar. Mais rígida que a do dashboard: liberado só com o retorno do cliente preenchido,
+    e a reprovação da Wosniak (NAP) também conta como rejeitado. */
+export function situacaoFabricar(d) {
+  if (!d || d[1] === "aguardando" || d[1] === "cancelado") return "PENDENTE";
+  const r = d[4] || "";
+  return r.includes("LIBERADO") ? "LIBERADO" : r === "REJEITADO" || d[5] === "NAP" ? "REJEITADO" : r.includes("SEM OBJE") ? "SEM OBJEÇÕES" : "EM ANÁLISE";
+}
+/** liberacao: { "seg|tipo": [{ papel, dwg, ns? }] } (premoldados/js/dados/planta.js) → { "seg|tipo": { sit, docs } }.
+    A situação do tipo é a PIOR entre arranjo, forma e armadura. */
+export function situacaoTipos(liberacao, docs) {
+  const pior = (l) => l.reduce((a, b) => (GRAVIDADE.indexOf(b) > GRAVIDADE.indexOf(a) ? b : a), "LIBERADO");
+  return Object.fromEntries(Object.entries(liberacao).map(([k, L]) => {
+    const ds = L.map((o) => {
+      const ns = o.ns || (/^DWG-\d{5}$/.test(o.dwg) ? [o.dwg.slice(4)] : []), D = ns.map((n) => docs["GEN-CIV-DWG-" + n]);
+      const base = { papel: o.papel, dwg: o.dwg, situacao: D.length ? pior(D.map(situacaoFabricar)) : "PENDENTE" }, d = D.length === 1 && D[0];
+      return d ? { ...base, rev: d[0], pln: d[4], data: br(d[3]), wos: d[5] } : base;
+    });
+    return [k, { sit: pior(ds.map((d) => d.situacao)), docs: ds }];
+  }));
+}
 /** Desenha o aviso em `el` (some se não houver nada a conferir). */
 export function mostrarAviso(el, usados, comum) {
   const av = comum ? conferirDesenhos(usados, comum.docs) : [], novas = av.filter((a) => a.tipo === "nova").length, resto = av.length - novas;
@@ -45,10 +67,11 @@ export function mostrarAviso(el, usados, comum) {
   el.innerHTML = av.length ? `<details class="proj-aviso"><summary><b>Projetos:</b> ${[novas && `${novas} ${novas > 1 ? "desenhos com revisão nova" : "desenho com revisão nova"}`, resto && `${resto} a conferir`].filter(Boolean).join(" · ")}</summary>
     <ul>${av.map((a) => `<li>${frase(a)}</li>`).join("")}</ul><p>Controle de projetos da Engenharia de ${br(comum.ref)}. Os dados deste controle só mudam quando o desenho novo for conferido e carregado.</p></details>` : "";
 }
-/** Lê o resumo publicado e mostra o aviso. Sem permissão ou sem publicação, não mostra nada. */
+/** Lê o resumo publicado, mostra o aviso e devolve o resumo. Sem permissão ou sem publicação: não mostra nada, null. */
 export async function avisarProjetos(el, usados) {
   try {
-    const d = await (await import("../firebase/controles.js")).lerDoc("cronograma", "cronograma", "projetos");
-    mostrarAviso(el, usados, d && JSON.parse(d.dados));
-  } catch (e) { console.warn("Projetos:", e.code || e); }
+    const d = await (await import("../firebase/controles.js")).lerDoc("cronograma", "cronograma", "projetos"), comum = d && JSON.parse(d.dados);
+    mostrarAviso(el, usados, comum);
+    return comum;
+  } catch (e) { console.warn("Projetos:", e.code || e); return null; }
 }
